@@ -24,7 +24,7 @@ export function SearchBox({value, onChange, placeholder, debounceMs = 300}: Sear
     }, [text, value, onChange, debounceMs]);
 
     return (
-        <div className="position-relative" style={{maxWidth: 360}}>
+        <div className="position-relative search-box" style={{maxWidth: 360}}>
             <Search size={16} className="position-absolute text-muted" style={{left: 12, top: "50%", transform: "translateY(-50%)"}} />
             <Form.Control
                 type="search"

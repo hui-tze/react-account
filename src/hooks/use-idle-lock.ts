@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from "react";
 import {AuthTokenName} from "@/config";
+import {reportScreenLocked} from "@/apis/requests/auth-api";
 
 /** The screen locks after this long without mouse, keyboard, touch or scroll activity. */
 export const IDLE_LOCK_MS = 15 * 60 * 1000;
@@ -24,6 +25,15 @@ const write = (key: string, value: string | null) => {
 
 const lastActivity = () => Number(read(ACTIVITY_KEY)) || 0;
 
+export type LockReason = "idle" | "manual";
+
+/** Locks every tab; only the tab that actually starts the lock records it (once per lock). */
+function startLock(reason: LockReason) {
+    if (read(LOCKED_KEY) === "1") return;
+    write(LOCKED_KEY, "1");
+    reportScreenLocked(reason).catch(() => undefined); // the lock itself never depends on the server
+}
+
 /** Clears the lock state, e.g. on sign-in or sign-out. */
 export function resetIdleLock() {
     write(LOCKED_KEY, null);
@@ -40,8 +50,8 @@ export function useIdleLock(enabled: boolean) {
     );
     const lastWrite = useRef(0);
 
-    const lock = useCallback(() => {
-        write(LOCKED_KEY, "1");
+    const lock = useCallback((reason: LockReason = "manual") => {
+        startLock(reason);
         setLocked(true);
     }, []);
 
@@ -53,7 +63,7 @@ export function useIdleLock(enabled: boolean) {
 
     // persist the initial lock so other tabs follow it
     useEffect(() => {
-        if (locked) write(LOCKED_KEY, "1");
+        if (locked) startLock("idle");
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -74,7 +84,7 @@ export function useIdleLock(enabled: boolean) {
         };
 
         const check = () => {
-            if (read(LOCKED_KEY) !== "1" && Date.now() - lastActivity() >= IDLE_LOCK_MS) lock();
+            if (read(LOCKED_KEY) !== "1" && Date.now() - lastActivity() >= IDLE_LOCK_MS) lock("idle");
         };
 
         const onStorage = (e: StorageEvent) => {

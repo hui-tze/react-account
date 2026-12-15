@@ -78,6 +78,26 @@ export const SidebarMenu = [
                 },
             },
             {
+                id: 'assets',
+                name: 'Fixed Assets',
+                icon: <Icons.BuildingWarehouse />,
+                path: '/assets',
+                element: <ModuleLayout />,
+                handle: {
+                    module: 'assets',
+                },
+            },
+            {
+                id: 'access',
+                name: 'User & Access',
+                icon: <Icons.UserCheck />,
+                path: '/access',
+                element: <ModuleLayout />,
+                handle: {
+                    module: 'access',
+                },
+            },
+            {
                 id: 'einvoice',
                 name: 'E-Invoice',
                 icon: <Icons.FileInvoice />,
@@ -113,16 +133,6 @@ export const SidebarMenu = [
                         element: <ModuleLayout />,
                         handle: {
                             module: 'settings_einvoice',
-                        },
-                    },
-                    {
-                        id: "settings_users",
-                        name: 'User Management',
-                        icon: <Icons.Users />,
-                        path: '/settings/user-management',
-                        element: <ModuleLayout />,
-                        handle: {
-                            module: 'settings_users',
                         },
                     },
                     {

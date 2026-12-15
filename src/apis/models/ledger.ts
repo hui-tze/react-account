@@ -176,3 +176,141 @@ export type TaxDetailRow = {
     taxable: number,
     tax: number,
 };
+
+/** One document's postings — the "GL entries" popup. Amounts in home currency. */
+export type DocumentLedgerEntry = {
+    id: number,
+    trans_date: string,
+    account_id: number,
+    account_code: string,
+    account_name: string,
+    class_name: string,
+    party_name: string | null,
+    memo: string | null,
+    debit: number,
+    credit: number,
+    voided: boolean,
+    // realised FX of one of the document's allocations (not the document's own posting)
+    fx?: boolean,
+};
+export type DocumentLedger = {
+    trans_type: string,
+    trans_type_label: string,
+    trans_id: number,
+    reference_no: string | null,
+    home_currency: string | null,
+    entries: DocumentLedgerEntry[],
+    total_debit: number,
+    total_credit: number,
+};
+
+/** One open foreign-currency document in a month-end revaluation (amounts: open in its currency, the rest in home currency). */
+export type FxRevaluationRow = {
+    party_kind: "customer" | "supplier",
+    party_id: number,
+    party_name: string,
+    trans_type: string,
+    trans_id: number,
+    reference_no: string,
+    trans_date: string,
+    currency_id: number | null,
+    currency_code: string | null,
+    open: number,
+    document_rate: number,
+    closing_rate: number | null,
+    carrying: number,
+    revalued: number | null,
+    // effect on the receivable / payable account, positive = debit
+    adjustment: number | null,
+    account_id: number | null,
+};
+export type FxRevaluationPreview = {
+    date: string,
+    home_currency: string | null,
+    rows: FxRevaluationRow[],
+    rates: {currency_id: number, code: string, rate: number | null, rate_date: string | null, source_label: string | null}[],
+    missing_rates: string[],
+    accounts: {account_id: number, account_code: string | null, account_name: string | null, amount: number}[],
+    // net gain (+) / loss (−)
+    total: number,
+    posted: {id: number, reference_no: string} | null,
+};
+export type FxRevaluationRun = {
+    id: number,
+    reference_no: string,
+    date: string,
+    total_amount: number,
+    status: string,
+    reversal: {id: number, reference_no: string, date: string, status: string} | null,
+};
+
+/** Opening balances brought over from a previous system (GL → Setup → Opening Balances). */
+export type OpeningAccountRow = {
+    id: number,
+    code: string,
+    name: string,
+    class: string | null,
+    normal_balance: "debit" | "credit" | null,
+    // where its balance comes from: typed in the grid (ledger), the customer / supplier / bank sections, or the balancing account
+    kind: "ledger" | "customers" | "suppliers" | "bank" | "equity",
+    debit: number,
+    credit: number,
+};
+
+export type OpeningPartyItem = {
+    id: number,
+    kind: "invoice" | "bill" | "credit",
+    trans_type: string,
+    customer_id?: number,
+    customer_name?: string | null,
+    branch_id?: number | null,
+    branch_name?: string | null,
+    supplier_id?: number,
+    supplier_name?: string | null,
+    reference_no: string,
+    trans_date: string,
+    due_date: string | null,
+    currency: string | null,
+    exchange_rate: number,
+    amount: number,
+    allocated: number,
+    home_amount: number,
+    remarks: string | null,
+};
+
+export type OpeningBankRow = {
+    bank_account_id: number,
+    account_name: string | null,
+    account_number: string | null,
+    currency_id: number | null,
+    currency: string | null,
+    amount: number,
+    exchange_rate: number | null,
+    home_amount: number,
+    reconciled: boolean,
+};
+
+export type OpeningBalances = {
+    date: string | null,
+    account_id: number | null,
+    home_currency: string | null,
+    journal: {id: number, reference_no: string} | null,
+    accounts: OpeningAccountRow[],
+    customers: OpeningPartyItem[],
+    suppliers: OpeningPartyItem[],
+    banks: OpeningBankRow[],
+    totals: {debit: number, credit: number, difference: number},
+};
+
+export type OpeningPartyRequest = {
+    kind: "invoice" | "bill" | "credit",
+    customer_id?: number | null,
+    branch_id?: number | null,
+    supplier_id?: number | null,
+    reference_no: string,
+    trans_date: string,
+    due_date: string | null,
+    amount: number | null,
+    exchange_rate: number | null,
+    remarks: string | null,
+};

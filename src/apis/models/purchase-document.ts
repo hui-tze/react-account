@@ -200,10 +200,15 @@ export type SupplierTransDocument = {
     dimensions?: DimensionTag[],
     // bills: location the direct lines came into
     warehouse_id?: number | null,
+    // debit notes: the bill they add to
+    source_trans_id?: number | null,
+    source_transaction?: {id: number, trans_type?: string, reference_no: string, supplier_invoice_no?: string | null} | null,
     // payments
     bank_account_id?: number | null,
     bank_account?: {id: number, account_name: string | null, account_number?: string | null} | null,
     bank_charge?: number,
+    // payments / refunds: the money in the bank account's currency (= the amount unless it is another currency)
+    bank_amount?: number | string,
 };
 
 /** A supplier's unpaid bill or unapplied credit. */

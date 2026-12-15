@@ -27,7 +27,7 @@ export default function SupplierAllocationPage() {
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
                 <Container fluid className="py-3">
-                    <Row className="g-2 mb-3 align-items-center">
+                    <Row className="filter-bar">
                         <Col md={4}>
                             <Form.Select value={supplierId ?? ""} onChange={(e) => { setSupplierId(Number(e.target.value) || null); setSelected(null); }} aria-label={t('supplier')}>
                                 <option value="">{supplierFilter.placeholder}</option>

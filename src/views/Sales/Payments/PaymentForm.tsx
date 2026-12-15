@@ -1,4 +1,6 @@
 import {ReactNode, useEffect, useMemo, useRef} from "react";
+import {ExchangeRateField} from "@/views/Sales/shared/ExchangeRateField";
+import {BankAmountField, bankLabel, useBankCrossing} from "@/views/Sales/shared/BankAmountField";
 import {Col, Row} from "react-bootstrap";
 import {useWatch} from "react-hook-form";
 import {useRequestForm} from "@/hooks/use-request-handler";
@@ -20,6 +22,7 @@ import {AllocationTable, appliedTotal, toAllocations} from "../shared/Allocation
 import {DocCard, DocPair, DocTotal} from "../shared/DocCard";
 import {EntryChecks, useErrorCheck} from "../shared/EntryLayout";
 import {applyDimensionDefaults, DimensionFields} from "@/views/Dimensions/shared/DimensionFields";
+import {refundedOf} from "../CreditNotes/ApplyCreditPanel";
 
 type PaymentFormProps = {
     record?: CustomerTransDocument,
@@ -51,6 +54,7 @@ export function PaymentForm({record, forInvoice, backTo, onSubmit, onSuccess, ba
                 trans_date: record?.trans_date ?? today(),
                 amount: record ? Number(record.grand_total) : (forInvoice?.balance ?? null),
                 bank_charge: Number(record?.bank_charge ?? 0),
+                bank_amount: record?.bank_amount !== undefined ? Number(record.bank_amount) : null,
                 discount: Number(record?.discount_total ?? 0),
                 exchange_rate: record && Number(record.exchange_rate) !== 1 ? Number(record.exchange_rate) : null,
                 customer_ref: record?.customer_ref ?? "",
@@ -61,7 +65,7 @@ export function PaymentForm({record, forInvoice, backTo, onSubmit, onSuccess, ba
         },
     });
 
-    const [customerId, branchId, amount, discount, pay] = useWatch({control, name: ["customer_id", "branch_id", "amount", "discount", "pay"]});
+    const [customerId, branchId, amount, discount, pay, bankAccountId] = useWatch({control, name: ["customer_id", "branch_id", "amount", "discount", "pay", "bank_account_id"]});
     const {data: customers} = useGetCustomerOptions();
     const {data: branches} = useGetCustomerBranches(customerId);
     const {data: banks} = useGetBankAccountOptions();
@@ -70,29 +74,35 @@ export function PaymentForm({record, forInvoice, backTo, onSubmit, onSuccess, ba
 
     const customer = customers?.find(c => c.id === customerId);
     const currency = currencies?.find(c => c.id === customer?.currency_id);
+    // a bank account in another currency: the amount in its currency is entered too
+    const bankCurrency = currencies?.find(c => c.id === banks?.find(b => b.id === bankAccountId)?.currency_id);
+    const {cross, rateFromBank} = useBankCrossing(control, bankCurrency, currency);
 
     // open invoices, plus (edit) the ones this payment already settles — its own share counts as open
+    // (what was refunded stays with its refund note)
+    const applications = useMemo(() => (record?.allocations ?? []).filter(a => a.type !== "customer_refund_note"), [record]);
+    const refunded = record ? refundedOf(record) : 0;
     const rows: OpenItem[] = useMemo(() => {
-        const own = new Map((record?.allocations ?? []).map(a => [a.id, Number(a.amount)]));
+        const own = new Map(applications.map(a => [a.id, Number(a.amount)]));
         const list = (openItems?.invoices ?? []).map(item => ({...item, open: roundMoney(item.open + (own.get(item.id) ?? 0))}));
-        (record?.allocations ?? []).forEach(a => {
+        applications.forEach(a => {
             if (!list.some(item => item.id === a.id)) {
                 list.push({id: a.id, trans_type: a.type, reference_no: a.reference_no, trans_date: a.date ?? "", due_date: a.due_date,
                     grand_total: Number(a.grand_total), allocated_total: 0, open: Number(a.amount)});
             }
         });
         return list;
-    }, [openItems, record]);
+    }, [openItems, applications]);
 
     // (re)fill the pay column when the customer's invoices arrive
     useEffect(() => {
-        const own = new Map((record?.allocations ?? []).map(a => [a.id, Number(a.amount)]));
+        const own = new Map(applications.map(a => [a.id, Number(a.amount)]));
         setValue("pay", rows.map(row => {
             if (record) return own.get(row.id) ?? 0;
             if (forInvoice && row.id === forInvoice.id) return row.open;
             return 0;
         }));
-    }, [rows, record, forInvoice, setValue]);
+    }, [rows, record, applications, forInvoice, setValue]);
 
     // a picked customer lands on its first active branch
     useEffect(() => {
@@ -115,12 +125,12 @@ export function PaymentForm({record, forInvoice, backTo, onSubmit, onSuccess, ba
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [branchId, readOnly]);
 
-    const available = roundMoney((Number(amount) || 0) + (Number(discount) || 0));
+    const available = roundMoney((Number(amount) || 0) + (Number(discount) || 0) - refunded);
     const applied = appliedTotal(pay);
 
     const bankOptions = (banks ?? [])
-        .filter(b => (b.status === "active" && (!customer || b.currency_id === customer.currency_id)) || b.id === record?.bank_account_id)
-        .map(b => ({value: b.id, label: b.account_name ?? `#${b.id}`}));
+        .filter(b => b.status === "active" || b.id === record?.bank_account_id)
+        .map(b => ({value: b.id, label: bankLabel(b, currencies, customer?.currency_id)}));
 
     const submit = async (values: PaymentValues) => {
         if (applied > available + 0.005) {
@@ -134,10 +144,11 @@ export function PaymentForm({record, forInvoice, backTo, onSubmit, onSuccess, ba
                 reference_no: values.reference_no.trim(),
                 customer_ref: blankToNull(values.customer_ref),
                 remarks: blankToNull(values.remarks),
+                bank_amount: cross ? values.bank_amount : null,
                 allocations: toAllocations(rows, payColumn),
             });
         } catch (e) {
-            applyServerErrors(e, setError, ["reference_no", "customer_id", "bank_account_id", "trans_date", "amount", "bank_charge", "discount", "exchange_rate", "dimensions", "accounts"]);
+            applyServerErrors(e, setError, ["reference_no", "customer_id", "bank_account_id", "trans_date", "amount", "bank_charge", "bank_amount", "discount", "exchange_rate", "dimensions", "accounts"]);
             throw e;
         }
     };
@@ -205,11 +216,14 @@ export function PaymentForm({record, forInvoice, backTo, onSubmit, onSuccess, ba
                             <TextField control={control} name="amount" label={currency?.code ? t('amountReceived', {code: currency.code}) : t('amountReceivedPlain')} type="number" numeric required step="0.01" min={0} disabled={readOnly}
                                 rules={{validate: (v) => Number(v) > 0 || t('valueMustBePositive')}} />
                         </Col>
+                        {cross && bankCurrency && currency && (
+                            <BankAmountField control={control} bankCurrency={bankCurrency} partyCurrency={currency} amount={Number(amount) || 0} rateFromBank={rateFromBank} direction="in" readOnly={readOnly} />
+                        )}
                         <Col sm={6}>
                             <TextField control={control} name="customer_ref" label={t('chequeOrTransferRef')} maxLength={255} disabled={readOnly} placeholder={t('optional')} />
                         </Col>
                         <Col sm={6}>
-                            <TextField control={control} name="bank_charge" label={t('bankCharge')} type="number" numeric step="0.01" min={0} disabled={readOnly} hint={t('bankChargeHint')} />
+                            <TextField control={control} name="bank_charge" label={cross && bankCurrency ? t('bankChargeIn', {code: bankCurrency.code}) : t('bankCharge')} type="number" numeric step="0.01" min={0} disabled={readOnly} hint={t('bankChargeHint')} />
                         </Col>
                         <Col sm={6}>
                             <TextField control={control} name="discount" label={t('promptPaymentDiscount')} type="number" numeric step="0.01" min={0} disabled={readOnly}
@@ -218,6 +232,9 @@ export function PaymentForm({record, forInvoice, backTo, onSubmit, onSuccess, ba
                         <Col sm={6}>
                             <TextField control={control} name="reference_no" label={t('receiptNo')} maxLength={255} disabled={readOnly} placeholder={record ? undefined : t('autoGenerated')} />
                         </Col>
+                        {!rateFromBank && (
+                            <ExchangeRateField control={control} currency={currency} total={Number(amount) || 0} savedRate={record?.exchange_rate} locked={!!record} readOnly={readOnly} />
+                        )}
                         <DimensionFields control={control} readOnly={readOnly} />
                     </Row>
                 </DocCard>
@@ -227,6 +244,7 @@ export function PaymentForm({record, forInvoice, backTo, onSubmit, onSuccess, ba
                 sources={[
                     {label: t('amountReceivedPlain'), amount: Number(amount) || 0},
                     ...((Number(discount) || 0) > 0 ? [{label: t('promptPaymentDiscount'), amount: Number(discount)}] : []),
+                    ...(refunded > 0 ? [{label: t('refunded'), amount: -refunded}] : []),
                 ]}
                 hint={t('applyToInvoicesHint')} emptyText={customerId ? t('noOpenInvoices') : t('pickCustomerFirst')} />
 

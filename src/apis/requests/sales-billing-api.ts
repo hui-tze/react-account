@@ -77,9 +77,48 @@ export type PaymentRequest = {
     // prompt payment discount granted
     discount: number | null,
     exchange_rate: number | null,
+    // the same money in the bank account's currency (only when it differs from the party's)
+    bank_amount?: number | null,
     customer_ref: string | null,
     remarks: string | null,
     allocations: AllocationRequest[],
+    dimensions: DimensionTag[],
+};
+
+export type DebitNoteRequest = {
+    reference_no: string,
+    // the invoice this charge adds to (null = on its own)
+    source_trans_id: number | null,
+    trans_date: string,
+    // null = from the payment terms
+    due_date: string | null,
+    payment_term_id: number | null,
+    customer_ref: string | null,
+    remarks: string | null,
+    einvoice_submission_mode: "S" | "I" | "H" | null,
+    customer_id?: number | null,
+    branch_id?: number | null,
+    sales_type_id?: number | null,
+    exchange_rate?: number | null,
+    dimensions: DimensionTag[],
+    lines: BilledLineRequest[],
+};
+
+export type RefundNoteRequest = {
+    reference_no: string,
+    customer_id: number | null,
+    branch_id: number | null,
+    bank_account_id: number | null,
+    trans_date: string,
+    exchange_rate: number | null,
+    // the same money in the bank account's currency (only when it differs from the party's)
+    bank_amount?: number | null,
+    payment_method: string | null,
+    customer_ref: string | null,
+    remarks: string | null,
+    einvoice_submission_mode: "S" | "I" | "H" | null,
+    // the payments / credit notes paid back, and how much of each
+    credits: {source_id: number, amount: number}[],
     dimensions: DimensionTag[],
 };
 
@@ -109,6 +148,9 @@ export const invoiceApi = makeApi<InvoiceRequest>("/sales-invoice");
 // credit notes are not edited — void and issue a new one
 export const creditNoteApi = makeApi<CreditNoteRequest>("/customer-credit-note");
 export const paymentApi = makeApi<PaymentRequest>("/customer-payment");
+// debit and refund notes are not edited either
+export const debitNoteApi = makeApi<DebitNoteRequest>("/customer-debit-note");
+export const refundNoteApi = makeApi<RefundNoteRequest>("/customer-refund-note");
 
 /** A customer's unpaid invoices and unapplied credits (no request until a customer is chosen). */
 export function useGetCustomerOpenItems(customerId: number | null | undefined, config?: SWRConfiguration): SWRResponse<CustomerOpenItems> {

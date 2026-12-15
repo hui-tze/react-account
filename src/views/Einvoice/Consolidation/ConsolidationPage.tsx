@@ -1,7 +1,9 @@
 import {useState} from "react";
-import {Alert, Badge, Button, Card, Col, Form, Modal, Row, Spinner, Table} from "react-bootstrap";
+import {HelpNote} from "@/components/Display/HelpNote";
+import {Badge, Button, Card, Col, Form, Modal, Row, Spinner, Table} from "react-bootstrap";
 import {AlertTriangle, ExternalLink, Layers, RefreshCw, Send, XCircle} from "react-feather";
 import {useSearchParams} from "react-router-dom";
+import {PageHeader} from "@/layout/Module/PageHeader";
 import SimpleBar from "simplebar-react";
 import moment from "moment";
 import {useSWRConfig} from "swr";
@@ -56,25 +58,21 @@ export function ConsolidationPage() {
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
                 <div className="container-fluid py-3">
-                    <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
-                        <div>
-                            <h5 className="mb-1">{t('consTitle')}</h5>
-                            <div className="small text-muted">{t('consIntro')}</div>
-                        </div>
-                        <Link to={EINVOICE_POS_PENDING_PATH} className="btn btn-sm btn-outline-secondary ms-auto">{t('posPendingViewAll')}</Link>
+                    <PageHeader description={t('consIntro')}
+                        actions={<Link to={EINVOICE_POS_PENDING_PATH} className="btn btn-sm btn-outline-secondary">{t('posPendingViewAll')}</Link>} />
+                    <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
                         <Form.Select value={year} onChange={(e) => setParam("year", e.target.value)} style={{width: 120}} aria-label={t('year')}>
                             {[0, 1, 2].map(n => moment().year() - n).map(y => <option key={y} value={y}>{y}</option>)}
                         </Form.Select>
                     </div>
 
-                    <Alert variant="light" className="border small">
-                        <div className="fw-semibold mb-1">{t('consRulesTitle')}</div>
+                    <HelpNote title={t('consRulesTitle')}>
                         <ul className="mb-0 ps-3">
                             <li>{t('consRuleMonthly')}</li>
                             <li>{t('consRuleOverLimit')}</li>
                             <li>{t('consRuleAuto')}</li>
                         </ul>
-                    </Alert>
+                    </HelpNote>
 
                     {isLoading && !data ? <div className="loader-pendulums my-5" /> : months.length === 0 ? (
                         <Card className="card-border"><Card.Body className="text-center text-muted py-5">{t('consNothing', {year})}</Card.Body></Card>

@@ -1,6 +1,7 @@
 import {authFetcher, useConsoleSwr} from "@/lib/request-client/client";
 import type {SWRResponse} from "swr";
 import {SalesTaxContext} from "@/apis/models/sales-lookup";
+import type {ExchangeRateInfo} from "@/apis/models/exchange-rate";
 import {SalesPerson} from "@/apis/models/sales-person";
 import {ShippingCompany} from "@/apis/models/shipping-company";
 
@@ -15,8 +16,8 @@ export function useGetSalesPriceList(salesTypeId: number | null | undefined, cur
     return useConsoleSwr(salesTypeId && currencyId ? `/sales/lookups/price-list?sales_type_id=${salesTypeId}&currency_id=${currencyId}` : null, authFetcher);
 }
 
-/** Rate on the document date: 1 for the home currency, null when a foreign currency has no rate yet. */
-export function useGetExchangeRate(currencyId: number | null | undefined, date: string | null | undefined): SWRResponse<{rate: number | null}> {
+/** Rate on the document date with its date and source: 1 for the home currency, null when a foreign currency has no rate yet. */
+export function useGetExchangeRate(currencyId: number | null | undefined, date: string | null | undefined): SWRResponse<ExchangeRateInfo> {
     return useConsoleSwr(currencyId && date ? `/sales/lookups/exchange-rate?currency_id=${currencyId}&date=${date}` : null, authFetcher);
 }
 

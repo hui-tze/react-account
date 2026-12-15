@@ -9,6 +9,9 @@ import ModuleLayout from "@/layout/Module/ModuleLayout";
 
 import Dashboard from "@/views/Dashboard";
 import SearchPage from "@/views/Search/SearchPage";
+import NotificationsPage from "@/views/Notifications/NotificationsPage";
+import NotificationPreferencesPage from "@/views/Notifications/PreferencesPage";
+import EmailNotificationsSettings from "@/views/Settings/Organization/EmailNotifications";
 import Nav from "./Nav";
 import SettingsHome from "@/views/Settings";
 import CreateLink from "@/views/Settings/shared/CreateLink";
@@ -119,11 +122,13 @@ import {CreateQuotation, CreateSalesOrder, EditQuotation, EditSalesOrder} from "
 import {CreateDelivery, DeliveryNotes, EditDelivery} from "@/views/Sales/Deliveries/DeliveryPages";
 import {CreateInvoice, EditInvoice, Invoices} from "@/views/Sales/Invoices/InvoicePages";
 import {CreateCreditNote, CreditNotes, ViewCreditNote} from "@/views/Sales/CreditNotes/CreditNotePages";
+import {CreateDebitNote, DebitNotes, ViewDebitNote} from "@/views/Sales/DebitNotes/DebitNotePages";
+import {CreateRefund, Refunds, ViewRefund} from "@/views/Sales/Refunds/RefundPages";
 import {CreatePosCreditNote, CreatePosReceipt, PosCreditNotes, PosReceipts, ViewPosCreditNote, ViewPosReceipt} from "@/views/Sales/Pos/PosPages";
 import {ConsolidationPage} from "@/views/Einvoice/Consolidation/ConsolidationPage";
 import {PendingConsolidationPage} from "@/views/Einvoice/Consolidation/PendingConsolidationPage";
 import {CreatePayment, EditPayment, Payments} from "@/views/Sales/Payments/PaymentPages";
-import {CREDIT_NOTES_PATH, CUSTOMERS_PATH, DELIVERIES_PATH, INVOICES_PATH, ORDERS_PATH, PAYMENTS_PATH, POS_RECEIPTS_PATH, QUOTATIONS_PATH} from "@/views/Sales/sales-menu";
+import {CREDIT_NOTES_PATH, CUSTOMERS_PATH, DEBIT_NOTES_PATH, DELIVERIES_PATH, INVOICES_PATH, ORDERS_PATH, PAYMENTS_PATH, POS_RECEIPTS_PATH, QUOTATIONS_PATH, REFUNDS_PATH} from "@/views/Sales/sales-menu";
 
 // Purchases
 import {CreateSupplier, EditSupplier, Suppliers} from "@/views/Purchases/Suppliers/SupplierPages";
@@ -134,6 +139,12 @@ import {
     CreateSelfBilledCreditNote, CreateSupplierCreditNote, SelfBilledCreditNotes, SupplierCreditNotes, ViewSelfBilledCreditNote, ViewSupplierCreditNote,
 } from "@/views/Purchases/CreditNotes/SupplierCreditNotePages";
 import {CreateSupplierPayment, EditSupplierPayment, SupplierPayments} from "@/views/Purchases/Payments/SupplierPaymentPages";
+import {
+    CreateSelfBilledDebitNote, CreateSupplierDebitNote, SelfBilledDebitNotes, SupplierDebitNotes, ViewSelfBilledDebitNote, ViewSupplierDebitNote,
+} from "@/views/Purchases/DebitNotes/SupplierDebitNotePages";
+import {
+    CreateSelfBilledRefundNote, CreateSupplierRefund, SelfBilledRefundNotes, SupplierRefunds, ViewSelfBilledRefundNote, ViewSupplierRefund,
+} from "@/views/Purchases/Refunds/SupplierRefundPages";
 import SupplierAllocationPage from "@/views/Purchases/Allocation/SupplierAllocationPage";
 
 // Banking
@@ -146,6 +157,8 @@ import {BANK_PAYMENT_CREATE_PATH} from "@/views/Banking/banking-menu";
 import {LedgerEntries} from "@/views/GeneralLedger/Ledger/LedgerEntries";
 import {CreateJournal, Journals, ViewJournal} from "@/views/GeneralLedger/Journals/JournalPages";
 import {TaxReport} from "@/views/GeneralLedger/Taxes/TaxReport";
+import {FxRevaluationPage} from "@/views/GeneralLedger/FxRevaluation/FxRevaluationPage";
+import {OpeningBalancesPage} from "@/views/GeneralLedger/OpeningBalances/OpeningBalancesPage";
 import {BalanceSheet, GlChartOfAccounts, ProfitAndLoss, TrialBalance} from "@/views/GeneralLedger/Reports/ReportPages";
 import {GL_JOURNALS_PATH} from "@/views/GeneralLedger/gl-menu";
 import {DimensionDetail, DimensionList} from "@/views/Dimensions/Dimensions/DimensionPages";
@@ -154,6 +167,14 @@ import {BudgetList, CreateBudget, EditBudget} from "@/views/Dimensions/Budgets/B
 import {BudgetVsActual, DimensionProfitLoss} from "@/views/Dimensions/Reports/DimensionReports";
 import {BUDGETS_PATH} from "@/views/Dimensions/dimensions-menu";
 import {reportRoutes} from "@/views/Reports/ReportPages";
+import {AssetRegister} from "@/views/FixedAssets/Register/AssetRegister";
+import {AssetDetail} from "@/views/FixedAssets/Register/AssetDetail";
+import {NewAsset} from "@/views/FixedAssets/Register/NewAsset";
+import {DepreciationPage} from "@/views/FixedAssets/Depreciation/DepreciationPage";
+import {AssetDocumentView, DisposalList, DisposeAsset, TransferAssets, TransferList} from "@/views/FixedAssets/Documents/AssetDocumentPages";
+import {AssetClassList, CreateAssetClass, EditAssetClass} from "@/views/FixedAssets/Classes/AssetClassPages";
+import {ASSET_CLASSES_PATH, ASSET_NEW_PATH, DISPOSALS_PATH, TRANSFERS_PATH as ASSET_TRANSFERS_PATH} from "@/views/FixedAssets/assets-menu";
+import AuditTrailPage from "@/views/Access/AuditTrailPage";
 import {CreateRole, EditRole, Roles} from "@/views/Settings/Organization/Access/RolePages";
 import {Users} from "@/views/Settings/Organization/Access/UsersPage";
 
@@ -161,7 +182,8 @@ import {Users} from "@/views/Settings/Organization/Access/UsersPage";
 import EinvoiceSettings from "@/views/Settings/Organization/Einvoice";
 import {EinvoiceDocuments, OutstandingEinvoices, ViewEinvoiceDocument} from "@/views/Einvoice/Documents/EinvoiceDocumentPages";
 import {
-    BILLS_PATH, PURCHASE_ORDERS_PATH, RECEIPTS_PATH, SELF_BILLED_CREDIT_NOTES_PATH, SELF_BILLED_PATH, SUPPLIER_CREDIT_NOTES_PATH, SUPPLIER_PAYMENTS_PATH, SUPPLIERS_PATH,
+    BILLS_PATH, PURCHASE_ORDERS_PATH, RECEIPTS_PATH, SELF_BILLED_CREDIT_NOTES_PATH, SELF_BILLED_DEBIT_NOTES_PATH, SELF_BILLED_PATH, SELF_BILLED_REFUND_NOTES_PATH,
+    SUPPLIER_CREDIT_NOTES_PATH, SUPPLIER_DEBIT_NOTES_PATH, SUPPLIER_PAYMENTS_PATH, SUPPLIER_REFUNDS_PATH, SUPPLIERS_PATH,
 } from "@/views/Purchases/purchases-menu";
 
 type CrudRouteOptions = {
@@ -246,6 +268,8 @@ function glSetupRoutes(base: string) {
                 <Route path=":id" element={<EditCurrency />} handle={{title: "Edit", canNavigate: false}} />
             </Route>
 
+            <Route path="opening-balances" element={<OpeningBalancesPage />} handle={{title: "Opening Balances", canNavigate: true}} />
+
             <Route path="exchange-rates" handle={{title: "Exchange Rates", canNavigate: true}}>
                 <Route index element={<ExchangeRates />} handle={{hide: true, headerOptions: <ExchangeRateHeaderOptions/>}} />
                 <Route path="create" element={<CreateExchangeRate />} handle={{title: "Create", canNavigate: false}} />
@@ -260,6 +284,10 @@ export const mainRouter = createBrowserRouter(
         <Route path="/" element={<Nav />} handle={{hide: true}} >
             <Route index path="/dashboard" element={<Dashboard />} handle={{title: "dashboard", hide: false, canNavigate: true}} />
             <Route path="/search" element={<SearchPage />} handle={{title: "Search", canNavigate: false}} />
+            <Route path="/notifications" handle={{title: "Notifications", canNavigate: true}}>
+                <Route index element={<NotificationsPage />} handle={{hide: true}} />
+                <Route path="preferences" element={<NotificationPreferencesPage />} handle={{title: "My Notifications", canNavigate: false}} />
+            </Route>
 
             <Route path="/sales" element={<ModuleLayout />} handle={{title: "Sales", module: "sales", canNavigate: true}} >
                 <Route index element={<Navigate to="quotations" replace />} />
@@ -272,6 +300,16 @@ export const mainRouter = createBrowserRouter(
                     <Route index element={<CreditNotes />} handle={{hide: true, headerOptions: <CreateLink to={`${CREDIT_NOTES_PATH}/create`} labelKey="newCreditNote" />}} />
                     <Route path="create" element={<CreateCreditNote />} handle={{title: "Create", canNavigate: false}} />
                     <Route path=":id" element={<ViewCreditNote />} handle={{title: "View", canNavigate: false}} />
+                </Route>
+                <Route path="debit-notes" handle={{title: "Debit Notes", canNavigate: true}}>
+                    <Route index element={<DebitNotes />} handle={{hide: true, headerOptions: <CreateLink to={`${DEBIT_NOTES_PATH}/create`} labelKey="newDebitNote" />}} />
+                    <Route path="create" element={<CreateDebitNote />} handle={{title: "Create", canNavigate: false}} />
+                    <Route path=":id" element={<ViewDebitNote />} handle={{title: "View", canNavigate: false}} />
+                </Route>
+                <Route path="refunds" handle={{title: "Refunds", canNavigate: true}}>
+                    <Route index element={<Refunds />} handle={{hide: true, headerOptions: <CreateLink to={`${REFUNDS_PATH}/create`} labelKey="newRefund" />}} />
+                    <Route path="create" element={<CreateRefund />} handle={{title: "Create", canNavigate: false}} />
+                    <Route path=":id" element={<ViewRefund />} handle={{title: "View", canNavigate: false}} />
                 </Route>
                 <Route path="pos-receipts" handle={{title: "POS Receipts", canNavigate: true}}>
                     <Route index element={<PosReceipts />} handle={{hide: true, headerOptions: <CreateLink to={`${POS_RECEIPTS_PATH}/create`} labelKey="posNewReceipt" />}} />
@@ -318,6 +356,27 @@ export const mainRouter = createBrowserRouter(
                     <Route path="create" element={<CreateSelfBilledCreditNote />} handle={{title: "Create", canNavigate: false}} />
                     <Route path=":id" element={<ViewSelfBilledCreditNote />} handle={{title: "View", canNavigate: false}} />
                 </Route>
+                {/* debit notes and refunds are voided rather than edited too */}
+                <Route path="debit-notes" handle={{title: "Debit Notes", canNavigate: true}}>
+                    <Route index element={<SupplierDebitNotes />} handle={{hide: true, headerOptions: <CreateLink to={`${SUPPLIER_DEBIT_NOTES_PATH}/create`} labelKey="newDebitNote" />}} />
+                    <Route path="create" element={<CreateSupplierDebitNote />} handle={{title: "Create", canNavigate: false}} />
+                    <Route path=":id" element={<ViewSupplierDebitNote />} handle={{title: "View", canNavigate: false}} />
+                </Route>
+                <Route path="self-billed-debit-notes" handle={{title: "Self-billed Debit Notes", canNavigate: true}}>
+                    <Route index element={<SelfBilledDebitNotes />} handle={{hide: true, headerOptions: <CreateLink to={`${SELF_BILLED_DEBIT_NOTES_PATH}/create`} labelKey="newDebitNote" />}} />
+                    <Route path="create" element={<CreateSelfBilledDebitNote />} handle={{title: "Create", canNavigate: false}} />
+                    <Route path=":id" element={<ViewSelfBilledDebitNote />} handle={{title: "View", canNavigate: false}} />
+                </Route>
+                <Route path="refunds" handle={{title: "Refunds Received", canNavigate: true}}>
+                    <Route index element={<SupplierRefunds />} handle={{hide: true, headerOptions: <CreateLink to={`${SUPPLIER_REFUNDS_PATH}/create`} labelKey="newRefund" />}} />
+                    <Route path="create" element={<CreateSupplierRefund />} handle={{title: "Create", canNavigate: false}} />
+                    <Route path=":id" element={<ViewSupplierRefund />} handle={{title: "View", canNavigate: false}} />
+                </Route>
+                <Route path="self-billed-refund-notes" handle={{title: "Self-billed Refund Notes", canNavigate: true}}>
+                    <Route index element={<SelfBilledRefundNotes />} handle={{hide: true, headerOptions: <CreateLink to={`${SELF_BILLED_REFUND_NOTES_PATH}/create`} labelKey="newRefund" />}} />
+                    <Route path="create" element={<CreateSelfBilledRefundNote />} handle={{title: "Create", canNavigate: false}} />
+                    <Route path=":id" element={<ViewSelfBilledRefundNote />} handle={{title: "View", canNavigate: false}} />
+                </Route>
                 <Route path="allocation" element={<SupplierAllocationPage />} handle={{title: "Supplier Allocation", canNavigate: true}} />
                 {crudRoutes({path: "suppliers", basePath: SUPPLIERS_PATH, title: "Suppliers", newLabelKey: "newSupplier", List: Suppliers, Create: CreateSupplier, Edit: EditSupplier})}
                 {reportRoutes("purchases")}
@@ -357,6 +416,7 @@ export const mainRouter = createBrowserRouter(
                 <Route path="profit-loss" element={<ProfitAndLoss />} handle={{title: "Profit & Loss", canNavigate: true}} />
                 <Route path="balance-sheet" element={<BalanceSheet />} handle={{title: "Balance Sheet", canNavigate: true}} />
                 <Route path="trial-balance" element={<TrialBalance />} handle={{title: "Trial Balance", canNavigate: true}} />
+                <Route path="fx-revaluation" element={<FxRevaluationPage />} handle={{title: "FX Revaluation", canNavigate: true}} />
                 {reportRoutes("gl")}
 
                 <Route path="setup" handle={{title: "Setup", canNavigate: false}}>
@@ -379,6 +439,42 @@ export const mainRouter = createBrowserRouter(
                 <Route path="budget-vs-actual" element={<BudgetVsActual />} handle={{title: "Budget vs Actual", canNavigate: true}} />
                 <Route path="profit-loss" element={<DimensionProfitLoss />} handle={{title: "Profit & Loss by Dimension", canNavigate: true}} />
                 {reportRoutes("dimensions")}
+            </Route>
+
+            <Route path="/assets" element={<ModuleLayout />} handle={{title: "Fixed Assets", module: "assets", canNavigate: true}} >
+                <Route index element={<Navigate to="register" replace />} />
+                <Route path="register" handle={{title: "Asset Register", canNavigate: true}}>
+                    <Route index element={<AssetRegister />} handle={{hide: true, headerOptions: <CreateLink to={ASSET_NEW_PATH} labelKey="fa_newAsset" />}} />
+                    <Route path="create" element={<NewAsset />} handle={{title: "New Asset", canNavigate: false}} />
+                    <Route path=":id" element={<AssetDetail />} handle={{title: "Asset", canNavigate: false}} />
+                </Route>
+                <Route path="depreciation" element={<DepreciationPage />} handle={{title: "Depreciation", canNavigate: true}} />
+                <Route path="disposals" handle={{title: "Disposals", canNavigate: true}}>
+                    <Route index element={<DisposalList />} handle={{hide: true, headerOptions: <CreateLink to={`${DISPOSALS_PATH}/create`} labelKey="fa_dispose" />}} />
+                    <Route path="create" element={<DisposeAsset />} handle={{title: "Dispose of Asset", canNavigate: false}} />
+                </Route>
+                <Route path="transfers" handle={{title: "Transfers", canNavigate: true}}>
+                    <Route index element={<TransferList />} handle={{hide: true, headerOptions: <CreateLink to={`${ASSET_TRANSFERS_PATH}/create`} labelKey="fa_transfer" />}} />
+                    <Route path="create" element={<TransferAssets />} handle={{title: "Transfer Assets", canNavigate: false}} />
+                </Route>
+                <Route path="documents/:id" element={<AssetDocumentView />} handle={{title: "Document", canNavigate: false}} />
+                <Route path="classes" handle={{title: "Asset Classes", canNavigate: true}}>
+                    <Route index element={<AssetClassList />} handle={{hide: true, description: "fa_classesLead", headerOptions: <CreateLink to={`${ASSET_CLASSES_PATH}/create`} labelKey="fa_newClass" />}} />
+                    <Route path="create" element={<CreateAssetClass />} handle={{title: "Create", canNavigate: false}} />
+                    <Route path=":id" element={<EditAssetClass />} handle={{title: "Edit", canNavigate: false}} />
+                </Route>
+                {reportRoutes("assets")}
+            </Route>
+
+            <Route path="/access" element={<ModuleLayout />} handle={{title: "User & Access", module: "access", canNavigate: true}} >
+                <Route index element={<Navigate to="users" replace />} />
+                <Route path="users" element={<Users />} handle={{title: "Users", canNavigate: true}} />
+                <Route path="audit-trail" element={<AuditTrailPage />} handle={{title: "Audit Trail", canNavigate: true}} />
+                <Route path="roles" handle={{title: "Roles & Access", canNavigate: true}}>
+                    <Route index element={<Roles />} handle={{hide: true}} />
+                    <Route path="create" element={<CreateRole />} handle={{title: "Create", canNavigate: false}} />
+                    <Route path=":id" element={<EditRole />} handle={{title: "Edit", canNavigate: false}} />
+                </Route>
             </Route>
 
             <Route path="/einvoice" element={<ModuleLayout />} handle={{title: "E-Invoice", module: "einvoice", canNavigate: true}} >
@@ -425,10 +521,11 @@ export const mainRouter = createBrowserRouter(
                     <Route path="profile" element={<Profile />} handle={{title: "Profile", canNavigate: true}} />
                     <Route path="display-preference" element={<DisplayPreference />} handle={{title: "Display Preference", canNavigate: true}} />
                     <Route path="system-setup" element={<SystemSetup />} handle={{title: "System Setup", canNavigate: true}} />
+                    <Route path="email-notifications" element={<EmailNotificationsSettings />} handle={{title: "Email & Notifications", canNavigate: true}} />
                     {/* moved to their own sections; old links land there */}
                     <Route path="einvoice" element={<Navigate to="/settings/einvoice/myinvois" replace />} />
-                    <Route path="users" element={<Navigate to="/settings/user-management/users" replace />} />
-                    <Route path="roles/*" element={<Navigate to="/settings/user-management/roles" replace />} />
+                    <Route path="users" element={<Navigate to="/access/users" replace />} />
+                    <Route path="roles/*" element={<Navigate to="/access/roles" replace />} />
                     {crudRoutes({path: "document-numbering", basePath: "/settings/organization/document-numbering", title: "Document No", newLabelKey: "newDocumentNumbering", List: DocumentNumberings, Create: CreateDocumentNumbering, Edit: EditDocumentNumbering})}
                 </Route>
 
@@ -454,15 +551,8 @@ export const mainRouter = createBrowserRouter(
                     <Route path="myinvois" element={<EinvoiceSettings />} handle={{title: "MyInvois Settings", canNavigate: true}} />
                 </Route>
 
-                <Route path="user-management" handle={{ title: 'User Management', module: "settings_users"}}>
-                    <Route index element={<Navigate to="users" replace />} />
-                    <Route path="users" element={<Users />} handle={{title: "Users", canNavigate: true}} />
-                    <Route path="roles" handle={{title: "Roles & Access", canNavigate: true}}>
-                        <Route index element={<Roles />} handle={{hide: true}} />
-                        <Route path="create" element={<CreateRole />} handle={{title: "Create", canNavigate: false}} />
-                        <Route path=":id" element={<EditRole />} handle={{title: "Edit", canNavigate: false}} />
-                    </Route>
-                </Route>
+                {/* moved to the User & Access module; old links land there */}
+                <Route path="user-management/*" element={<Navigate to="/access" replace />} />
 
                 <Route path="taxes" handle={{ title: 'Taxes', module: "settings_taxes"}}>
                     <Route index element={<Navigate to="taxes" replace />} />

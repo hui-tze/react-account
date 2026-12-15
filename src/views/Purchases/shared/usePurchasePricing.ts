@@ -108,7 +108,8 @@ export function usePurchasePricing<T extends FieldValues>(control: Control<T>, d
         taxIncluded,
         priceList,
         lookedUpRate: rateLookup?.rate,
-        foreignCurrency: !!rateLookup && rateLookup.rate !== 1,
+        // foreign: not the home currency set in System Setup
+        foreignCurrency: !!rateLookup && !rateLookup.is_home,
         items,
         byId,
         totals,

@@ -52,7 +52,6 @@ export function BudgetList() {
                             <option value="">{t('allFiscalYears')}</option>
                             {(years ?? []).map(y => <option key={y.id} value={y.id}>{fiscalYearLabel(y.begin, y.end)}</option>)}
                         </Form.Select>
-                        <Link to={`${BUDGETS_PATH}/create`} className="btn btn-primary btn-sm ms-auto"><Plus size={14} className="me-1" />{t('newBudget')}</Link>
                     </div>
                     <Card className="card-border">
                         {!data ? <Loading /> : data.length === 0 ? (

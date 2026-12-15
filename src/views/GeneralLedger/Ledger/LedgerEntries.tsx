@@ -99,7 +99,7 @@ export function LedgerEntries() {
             rowClassName={(row) => row.status === "inactive" ? "gl-row-voided" : undefined}
             toolbar={(
                 <>
-                    <Row className="g-2 py-3 align-items-center">
+                    <Row className="filter-bar">
                         <Col md={4}>
                             <Form.Select value={filters.account_id} onChange={(e) => set("account_id")(e.target.value)} aria-label={t('account')}>
                                 <option value="">{t('glAllAccounts')}</option>
@@ -126,7 +126,7 @@ export function LedgerEntries() {
                             </Form.Select>
                         </Col>
                     </Row>
-                    <Row className="g-2 pb-3 align-items-center">
+                    <Row className="filter-bar">
                         <Col md={4}>
                             <SearchBox value={filters.q} onChange={set("q")} placeholder={t('glSearchEntries')} />
                         </Col>

@@ -1,4 +1,4 @@
-import {BarChart2, CornerUpLeft, CreditCard, FileText, Inbox, RotateCcw, ShoppingBag, ShoppingCart, Truck, Users} from "react-feather";
+import {BarChart2, CornerUpLeft, CornerUpRight, CreditCard, FileText, Inbox, LogOut, RotateCcw, ShoppingBag, ShoppingCart, Truck, Users} from "react-feather";
 import type {ModuleSidebarConfig} from "@/layout/Module/ModuleSidebarMenu";
 import {moduleSetupSection} from "@/views/Settings/settings-menu";
 
@@ -10,6 +10,8 @@ export const DELIVERIES_PATH = `${SALES_PATH}/deliveries`;
 export const INVOICES_PATH = `${SALES_PATH}/invoices`;
 export const CREDIT_NOTES_PATH = `${SALES_PATH}/credit-notes`;
 export const PAYMENTS_PATH = `${SALES_PATH}/payments`;
+export const DEBIT_NOTES_PATH = `${SALES_PATH}/debit-notes`;
+export const REFUNDS_PATH = `${SALES_PATH}/refunds`;
 export const POS_RECEIPTS_PATH = `${SALES_PATH}/pos-receipts`;
 export const POS_CREDIT_NOTES_PATH = `${SALES_PATH}/pos-credit-notes`;
 
@@ -25,6 +27,8 @@ const DOCUMENT_PATHS: Record<string, string> = {
     sales_invoice: INVOICES_PATH,
     customer_credit_note: CREDIT_NOTES_PATH,
     customer_payment: PAYMENTS_PATH,
+    customer_debit_note: DEBIT_NOTES_PATH,
+    customer_refund_note: REFUNDS_PATH,
     pos_receipt: POS_RECEIPTS_PATH,
     pos_credit_note: POS_CREDIT_NOTES_PATH,
 };
@@ -43,7 +47,9 @@ export const salesModule: ModuleSidebarConfig = {
         {name: "Delivery Note", path: `${DELIVERIES_PATH}/create`},
         {name: "Direct Invoice", path: `${INVOICES_PATH}/create`},
         {name: "Credit Note", path: `${CREDIT_NOTES_PATH}/create`},
+        {name: "Debit Note", path: `${DEBIT_NOTES_PATH}/create`},
         {name: "Customer Payment", path: `${PAYMENTS_PATH}/create`},
+        {name: "Customer Refund", path: `${REFUNDS_PATH}/create`},
         {name: "POS Receipt", path: `${POS_RECEIPTS_PATH}/create`},
         {name: "Customer", path: `${CUSTOMERS_PATH}/create`},
     ],
@@ -66,6 +72,8 @@ export const salesModule: ModuleSidebarConfig = {
             menus: [
                 {name: "Customer Payments", path: PAYMENTS_PATH, icon: CreditCard},
                 {name: "Credit Notes", path: CREDIT_NOTES_PATH, icon: CornerUpLeft},
+                {name: "Debit Notes", path: DEBIT_NOTES_PATH, icon: CornerUpRight},
+                {name: "Refunds", path: REFUNDS_PATH, icon: LogOut},
                 {name: "Customers", path: CUSTOMERS_PATH, icon: Users},
             ],
         },

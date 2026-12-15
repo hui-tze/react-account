@@ -335,7 +335,7 @@ export function DirectInvoiceForm({record, backTo, onSubmit, onSuccess, banner}:
                     <InvoiceDetails control={control} record={record} readOnly={readOnly}
                         extra={<>
                             <DeliveryFromFields control={control} readOnly={readOnly} />
-                            <ExchangeRateField control={control} pricing={pricing} savedRate={record?.exchange_rate} readOnly={readOnly} />
+                            <ExchangeRateField control={control} pricing={pricing} savedRate={record?.exchange_rate} locked={!!record} readOnly={readOnly} />
                         </>} />
                 </DocCard>
             </DocPair>

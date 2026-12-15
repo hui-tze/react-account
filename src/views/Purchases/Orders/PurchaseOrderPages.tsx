@@ -24,6 +24,7 @@ export function PurchaseOrders() {
 
     return (
         <SalesListPage<PurchaseOrderDocument>
+            ledger={false}
             useGetAll={purchaseOrderApi.useGetAll}
             editPath={(row) => `${PURCHASE_ORDERS_PATH}/${row.id}`}
             states={["outstanding", "partially_received", "received", "completed", "closed", "cancelled"]}

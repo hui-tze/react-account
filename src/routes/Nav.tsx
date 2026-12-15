@@ -21,6 +21,11 @@ export default function Nav() {
         return <LoginClassic />;
     }
 
+    // signed in: the bare address opens the dashboard
+    if (location.pathname === "/") {
+        return <Navigate to="/dashboard" replace />;
+    }
+
     return (
         <>
             {/* <AnimatePresence> */}

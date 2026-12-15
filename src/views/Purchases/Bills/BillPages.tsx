@@ -2,7 +2,7 @@ import {useRef} from "react";
 import {formatDate} from "@/utils/display-format";
 import {DocRef} from "@/views/Documents/DocumentPreview";
 import {Button} from "react-bootstrap";
-import {CornerUpLeft, CreditCard, XCircle} from "react-feather";
+import {CornerUpLeft, CornerUpRight, CreditCard, XCircle} from "react-feather";
 import {useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {ActionButton, Link} from "@/components/Access/Guarded";
 import {SupplierTransDocument} from "@/apis/models/purchase-document";
@@ -14,13 +14,15 @@ import {DocumentBanner} from "@/views/Sales/shared/DocumentBanner";
 import {useEinvoiceVoidCheck} from "@/views/Einvoice/shared/einvoice-ui";
 import {SalesListPage} from "@/views/Sales/shared/SalesListPage";
 import {SalesStateBadge} from "@/views/Sales/shared/SalesStateBadge";
-import {BILLS_PATH, purchaseDocumentPath, SELF_BILLED_CREDIT_NOTES_PATH, SELF_BILLED_PATH, SUPPLIER_CREDIT_NOTES_PATH, SUPPLIER_PAYMENTS_PATH} from "../purchases-menu";
+import {
+    BILLS_PATH, purchaseDocumentPath, SELF_BILLED_CREDIT_NOTES_PATH, SELF_BILLED_DEBIT_NOTES_PATH, SELF_BILLED_PATH, SUPPLIER_CREDIT_NOTES_PATH, SUPPLIER_DEBIT_NOTES_PATH, SUPPLIER_PAYMENTS_PATH,
+} from "../purchases-menu";
 import {Loading, refreshPurchaseLists, useDocumentAction, useSupplierFilter} from "../shared/page-helpers";
 import {BillForm} from "./BillForm";
 
-const PATHS: Record<BillKind, {list: string, creditNotes: string}> = {
-    bill: {list: BILLS_PATH, creditNotes: SUPPLIER_CREDIT_NOTES_PATH},
-    self_billed: {list: SELF_BILLED_PATH, creditNotes: SELF_BILLED_CREDIT_NOTES_PATH},
+const PATHS: Record<BillKind, {list: string, creditNotes: string, debitNotes: string}> = {
+    bill: {list: BILLS_PATH, creditNotes: SUPPLIER_CREDIT_NOTES_PATH, debitNotes: SUPPLIER_DEBIT_NOTES_PATH},
+    self_billed: {list: SELF_BILLED_PATH, creditNotes: SELF_BILLED_CREDIT_NOTES_PATH, debitNotes: SELF_BILLED_DEBIT_NOTES_PATH},
 };
 
 function BillList({kind}: {kind: BillKind}) {
@@ -119,6 +121,9 @@ function EditBill({kind}: {kind: BillKind}) {
                             )}
                             <Link to={`${PATHS[kind].creditNotes}/create?from_bill=${record.id}`} className="btn btn-outline-primary btn-sm">
                                 <CornerUpLeft size={14} className="me-1" />{t('creditNote')}
+                            </Link>
+                            <Link to={`${PATHS[kind].debitNotes}/create?from_bill=${record.id}`} className="btn btn-outline-primary btn-sm">
+                                <CornerUpRight size={14} className="me-1" />{t('debitNote')}
                             </Link>
                             {!locked && (
                                 <ActionButton variant="outline-danger" size="sm" onClick={() => einvoice.guard(() => run(async () => {

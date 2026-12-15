@@ -83,9 +83,10 @@ export type DocumentView = {
 
 /** Document types the preview can show. */
 export const PREVIEWABLE_TYPES = [
-    "sales_quotation", "sales_order", "delivery_note", "sales_invoice", "customer_credit_note", "customer_payment",
+    "sales_quotation", "sales_order", "delivery_note", "sales_invoice", "customer_credit_note", "customer_payment", "customer_debit_note", "customer_refund_note",
     "pos_receipt", "pos_credit_note", "purchase_order", "purchase_order_delivery", "supplier_bill", "self_billed_invoice", "supplier_credit_note",
-    "self_billed_credit_note", "supplier_payment", "bank_payment", "bank_deposit", "funds_transfer", "journal_entry",
+    "self_billed_credit_note", "supplier_payment", "supplier_debit_note", "self_billed_debit_note", "supplier_refund", "self_billed_refund_note", "bank_payment", "bank_deposit", "funds_transfer", "journal_entry",
+    "asset_acquisition", "asset_depreciation", "asset_disposal", "asset_transfer",
 ];
 
 export const documentViewApi = {

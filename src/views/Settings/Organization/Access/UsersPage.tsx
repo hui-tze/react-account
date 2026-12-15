@@ -3,6 +3,7 @@ import {Badge, Button, Card, Col, Form, InputGroup, Modal, Row, Spinner, Table} 
 import {Eye, EyeOff, Plus, Search, Shield, UserX} from "react-feather";
 import {useSearchParams} from "react-router-dom";
 import {Link} from "@/components/Access/Guarded";
+import {PageHeader} from "@/layout/Module/PageHeader";
 import SimpleBar from "simplebar-react";
 import {useForm, useWatch} from "react-hook-form";
 import {accessApi, AccessRole, CompanyMember, MemberRequest} from "@/apis/requests/access-api";
@@ -129,23 +130,19 @@ export function Users() {
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
                 <div className="container-fluid py-3">
-                    <Card className="card-border mb-3 access-intro">
-                        <Card.Body className="d-flex flex-wrap align-items-center gap-3">
-                            <div className="flex-grow-1" style={{minWidth: 240}}>
-                                <h5 className="mb-1">{t('menu_Users')}</h5>
-                                <p className="text-muted small mb-0">{t('usersLead')}</p>
-                            </div>
+                    <PageHeader description={t('usersLead')} actions={(
+                        <>
                             <Link to={ROLES_PATH} className="btn btn-outline-secondary btn-sm"><Shield size={14} className="me-1" />{t('menu_RolesAccess')}</Link>
                             {canModule("users", "create") && (
                                 <Button size="sm" onClick={() => setModal({member: null})} disabled={!roles}><Plus size={14} className="me-1" />{t('addUser')}</Button>
                             )}
-                        </Card.Body>
-                    </Card>
+                        </>
+                    )} />
 
                     <Card className="card-border">
                         <Card.Header>
-                            <Row className="g-2 align-items-center">
-                                <Col sm={6} lg={4}>
+                            <Row className="filter-bar mb-0">
+                                <Col md={4}>
                                     <InputGroup size="sm">
                                         <InputGroup.Text><Search size={14} /></InputGroup.Text>
                                         <Form.Control value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('searchNameOrEmail')} />

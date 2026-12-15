@@ -1,17 +1,17 @@
 import {useRef} from "react";
-import {ActionButton} from "@/components/Access/Guarded";
+import {ActionButton, Link} from "@/components/Access/Guarded";
 import {DocRef} from "@/views/Documents/DocumentPreview";
 import {Button} from "react-bootstrap";
-import {XCircle} from "react-feather";
+import {RotateCcw, XCircle} from "react-feather";
 import {useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {CustomerTransDocument} from "@/apis/models/sales-document";
-import {invoiceApi, paymentApi} from "@/apis/requests/sales-billing-api";
+import {debitNoteApi, invoiceApi, paymentApi} from "@/apis/requests/sales-billing-api";
 import {ConditionalError} from "@/components/Display/ErrorBoundary";
 import {useConfirmAction} from "@/hooks/use-confirmation-action";
 import {useNotification} from "@/hooks/notification";
 import {formatDecimal} from "@/views/Inventory/shared/options";
 import {useSmartTranslation} from "@/hooks/use-translation";
-import {PAYMENTS_PATH} from "../sales-menu";
+import {PAYMENTS_PATH, REFUNDS_PATH} from "../sales-menu";
 import {DocumentBanner} from "../shared/DocumentBanner";
 import {SalesListPage} from "../shared/SalesListPage";
 import {SalesStateBadge} from "../shared/SalesStateBadge";
@@ -46,13 +46,18 @@ export function CreatePayment() {
     const navigate = useNavigate();
     const [search] = useSearchParams();
     const createdId = useRef<number>();
+    // ?invoice=ID or ?debit_note=ID: pay that document
     const invoiceId = search.get("invoice");
-    const {data: invoice, error} = invoiceApi.useGetOne(invoiceId, {revalidateOnFocus: false});
+    const debitNoteId = search.get("debit_note");
+    const {data: invoiceDoc, error: invoiceError} = invoiceApi.useGetOne(invoiceId, {revalidateOnFocus: false});
+    const {data: debitNote, error: debitNoteError} = debitNoteApi.useGetOne(debitNoteId, {revalidateOnFocus: false});
+    const invoice = invoiceDoc ?? debitNote;
+    const error = invoiceError ?? debitNoteError;
 
-    if (invoiceId && error) {
+    if ((invoiceId || debitNoteId) && error) {
         return <ConditionalError error={error} />;
     }
-    if (invoiceId && !invoice) {
+    if ((invoiceId || debitNoteId) && !invoice) {
         return <Loading />;
     }
 
@@ -97,17 +102,24 @@ export function EditPayment() {
                     progress={payment.status === "active" && (payment.unallocated ?? 0) > 0 ? t('unappliedAmount', {amount: formatDecimal(payment.unallocated ?? 0)}) : undefined}
                     related={(payment.allocations ?? []).map(a => ({type: a.type, id: a.id, reference_no: a.reference_no, date: a.date, status: a.status, amount: a.amount}))}
                     actions={payment.status === "active" ? (
-                        <ActionButton variant="outline-danger" size="sm" onClick={() => confirmAndExecute(async () => {
-                            try {
-                                await paymentApi.void(payment.id, null);
-                                notify.success(t('paymentVoided'));
-                                await mutate();
-                            } catch (err) {
-                                notify.error(err);
-                            }
-                        }, {text: t('voidPaymentText', {ref: payment.reference_no})})}>
-                            <XCircle size={14} className="me-1" />{t('void')}
-                        </ActionButton>
+                        <>
+                            {(payment.unallocated ?? 0) > 0 && (
+                                <Link to={`${REFUNDS_PATH}/create?credit=${payment.id}&kind=payment`} className="btn btn-outline-primary btn-sm">
+                                    <RotateCcw size={14} className="me-1" />{t('refundToCustomer')}
+                                </Link>
+                            )}
+                            <ActionButton variant="outline-danger" size="sm" onClick={() => confirmAndExecute(async () => {
+                                try {
+                                    await paymentApi.void(payment.id, null);
+                                    notify.success(t('paymentVoided'));
+                                    await mutate();
+                                } catch (err) {
+                                    notify.error(err);
+                                }
+                            }, {text: t('voidPaymentText', {ref: payment.reference_no})})}>
+                                <XCircle size={14} className="me-1" />{t('void')}
+                            </ActionButton>
+                        </>
                     ) : undefined}
                 />
             )}

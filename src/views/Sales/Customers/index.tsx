@@ -42,7 +42,7 @@ export default function Customers() {
             deleteText={(row) => t('recordDeactivateNamed', {name: row.name})}
             tableKey={`${currencies?.length ?? 0}|${terms?.length ?? 0}|${creditStatuses?.length ?? 0}`}
             toolbar={(
-                <div className="d-flex justify-content-between align-items-center py-3">
+                <div className="filter-bar">
                     <SearchBox value={search} onChange={setSearch} placeholder={t('searchCustomers')} />
                 </div>
             )}

@@ -6,6 +6,7 @@ import {ColumnProps} from "@/components/@hk-data-table";
 import {ColumnRecord} from "@/components/@hk-data-table/tables";
 import SettingsListPage from "@/views/Settings/shared/SettingsListPage";
 import {useSmartTranslation} from "@/hooks/use-translation";
+import {GlEntriesButton} from "@/views/GeneralLedger/shared/GlEntriesButton";
 import {SearchBox} from "./SearchBox";
 
 type SalesListPageProps<T extends ColumnRecord & {id: number}> = {
@@ -18,10 +19,12 @@ type SalesListPageProps<T extends ColumnRecord & {id: number}> = {
     tableKey?: string,
     // a party dropdown (e.g. supplier), sent as `param`
     partyFilter?: {param: string, placeholder: string, options: {value: number, label: string}[]},
+    // a "GL entries" button on each row; off for documents that never post (quotations, orders)
+    ledger?: boolean,
 };
 
 /** Listing of a sales document type with search, status and date filters (sent as q / state / date_from / date_to). */
-export function SalesListPage<T extends ColumnRecord & {id: number}>({useGetAll, columns, editPath, states, searchPlaceholder, tableKey, partyFilter}: SalesListPageProps<T>) {
+export function SalesListPage<T extends ColumnRecord & {id: number}>({useGetAll, columns, editPath, states, searchPlaceholder, tableKey, partyFilter, ledger = true}: SalesListPageProps<T>) {
     const {t} = useSmartTranslation();
     const [search, setSearch] = useState("");
     const [state, setState] = useState("");
@@ -47,9 +50,14 @@ export function SalesListPage<T extends ColumnRecord & {id: number}>({useGetAll,
             useFetcher={useFetcher}
             editPath={editPath}
             tableKey={tableKey}
-            columns={columns}
+            columns={ledger ? [...columns, {
+                accessor: undefined,
+                title: "",
+                tdClasses: "text-end",
+                render: (row) => <GlEntriesButton type={(row as {trans_type?: string}).trans_type} id={row.id} />,
+            }] : columns}
             toolbar={(
-                <Row className="g-2 py-3 align-items-center">
+                <Row className="filter-bar">
                     <Col md={4}>
                         <SearchBox value={search} onChange={setSearch} placeholder={searchPlaceholder} />
                     </Col>

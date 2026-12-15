@@ -13,6 +13,7 @@ const TINTS: Record<string, string> = {
     invoiced: "badge-soft-success",
     completed: "badge-soft-success",
     paid: "badge-soft-success",
+    refunded: "badge-soft-info",
     allocated: "badge-soft-success",
     unallocated: "badge-soft-warning",
     overdue: "badge-soft-danger",

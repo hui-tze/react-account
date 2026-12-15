@@ -20,8 +20,8 @@ import {EinvoiceStatusBadge, formatDateTime, useEinvoiceActions} from "../shared
 
 const Loading = () => <div className="loader-pendulums mt-10" />;
 
-const TRANS_TYPES: EinvoiceTransType[] = ["sales_invoice", "customer_credit_note", "self_billed_invoice", "self_billed_credit_note",
-    "pos_receipt", "pos_credit_note", "consolidated_invoice", "consolidated_credit_note"];
+const TRANS_TYPES: EinvoiceTransType[] = ["sales_invoice", "customer_credit_note", "customer_debit_note", "customer_refund_note", "self_billed_invoice", "self_billed_credit_note",
+    "self_billed_debit_note", "self_billed_refund_note", "pos_receipt", "pos_credit_note", "consolidated_invoice", "consolidated_credit_note"];
 const STATUSES: EinvoiceProcessStatus[] = ["SUBMITTED", "VALID", "INVALID", "FAILED", "CANCELLED", "PENDING"];
 
 // refresh every e-invoice listing / panel after an action
@@ -39,7 +39,7 @@ function FilterBar({filters, onChange, statuses, searchPlaceholder}: {
     const set = (key: keyof Filters) => (value: string) => onChange({...filters, [key]: value});
 
     return (
-        <Row className="g-2 py-3 align-items-center">
+        <Row className="filter-bar">
             <Col md={4}>
                 <SearchBox value={filters.q} onChange={set("q")} placeholder={searchPlaceholder} />
             </Col>

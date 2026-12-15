@@ -5,10 +5,15 @@ import type {DimensionTag} from "@/apis/models/dimension";
 import type {
     BalanceSheetReport,
     ChartOfAccountsReport,
+    DocumentLedger,
+    FxRevaluationPreview,
+    FxRevaluationRun,
     Journal,
     JournalDetail,
     LedgerEntry,
     LedgerSummary,
+    OpeningBalances,
+    OpeningPartyRequest,
     ProfitLossReport,
     TaxDetailRow,
     TaxSummaryReport,
@@ -42,6 +47,10 @@ export const ledgerApi = {
     // listing table — always sends `page`; with account_id the response also has `summary`
     useEntries(params: URLSearchParams): SWRResponse<PaginationResponse<LedgerEntry> & {summary: LedgerSummary | null}> {
         return useConsoleSwr(`/gl/entries?${params}`, authFetcher);
+    },
+    // every posting of one document (null id: don't fetch yet)
+    useDocumentEntries(type: string, id: number | null): SWRResponse<DocumentLedger> {
+        return useConsoleSwr(id ? `/gl/document-entries?${query({trans_type: type, trans_id: id})}` : null, authFetcher, {revalidateOnFocus: false});
     },
     useTransTypes(): SWRResponse<{value: string, label: string}[]> {
         return useConsoleSwr("/gl/trans-types", authFetcher, {revalidateOnFocus: false});
@@ -78,4 +87,35 @@ export const journalApi = {
     },
     add: (data: JournalRequest): Promise<JournalDetail> => authApiRequest("/gl/journals").add(data).post(),
     void: (id: Id, reason: string | null): Promise<void> => authApiRequest(`/gl/journals/${id}/void`).add({reason}).post(),
+};
+
+/** Month-end unrealised FX revaluation. */
+export const fxRevaluationApi = {
+    usePreview(date: string | null): SWRResponse<FxRevaluationPreview> {
+        return useConsoleSwr(date ? `/gl/fx-revaluation?${query({date})}` : null, authFetcher, {revalidateOnFocus: false});
+    },
+    useHistory(): SWRResponse<FxRevaluationRun[]> {
+        return useConsoleSwr("/gl/fx-revaluation/history", authFetcher);
+    },
+    post: (date: string): Promise<{journal: JournalDetail, reversal: JournalDetail, total: number}> => authApiRequest("/gl/fx-revaluation").add({date}).post(),
+};
+
+/** Opening balances from a previous system: one page, each section saved on its own (every call returns the whole page). */
+export const openingBalanceApi = {
+    use(): SWRResponse<OpeningBalances> {
+        return useConsoleSwr("/opening-balance", authFetcher, {revalidateOnFocus: false});
+    },
+    setup: (data: {date: string, account_id: number}): Promise<OpeningBalances> => authApiRequest("/opening-balance/setup").add(data).put(),
+    ledger: (lines: {account_id: number, debit: number | null, credit: number | null}[]): Promise<OpeningBalances> =>
+        authApiRequest("/opening-balance/ledger").add({lines}).put(),
+    saveParty: (side: "customers" | "suppliers", id: number | null, data: OpeningPartyRequest): Promise<OpeningBalances> => {
+        const request = authApiRequest(`/opening-balance/${side}${id ? `/${id}` : ""}`).add(data);
+        return id ? request.put() : request.post();
+    },
+    removeParty: (side: "customers" | "suppliers", id: number): Promise<OpeningBalances> => authApiRequest(`/opening-balance/${side}/${id}`).delete(),
+    // the CSV file's text; all rows are saved or none (422 errors.csv lists every bad line)
+    importParty: (side: "customers" | "suppliers", csv: string): Promise<OpeningBalances & {imported: number}> =>
+        authApiRequest(`/opening-balance/${side}/import`).add({csv}).post(),
+    bank: (bankAccountId: number, data: {amount: number, exchange_rate: number | null}): Promise<OpeningBalances> =>
+        authApiRequest(`/opening-balance/banks/${bankAccountId}`).add(data).put(),
 };

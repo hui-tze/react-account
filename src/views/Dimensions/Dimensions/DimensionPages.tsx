@@ -9,6 +9,7 @@ import type {Dimension, DimensionValue} from "@/apis/models/dimension";
 import {dimensionApi, DimensionRequest, DimensionValueRequest} from "@/apis/requests/dimension-api";
 import {SelectField, SwitchField, TextField} from "@/components/FormField/FormFields";
 import {ConditionalError} from "@/components/Display/ErrorBoundary";
+import {PageHeader} from "@/layout/Module/PageHeader";
 import {useNotification} from "@/hooks/notification";
 import {useSmartTranslation} from "@/hooks/use-translation";
 import {applyServerErrors} from "@/views/Inventory/shared/document";
@@ -107,15 +108,8 @@ export function DimensionList() {
 
     return (
         <Page>
-            <Card className="card-border mb-3 dimension-intro">
-                <Card.Body className="d-flex flex-wrap align-items-center gap-3">
-                    <div className="flex-grow-1" style={{minWidth: 260}}>
-                        <h5 className="mb-1">{t('dimensionsTitle')}</h5>
-                        <p className="text-muted mb-0 small">{t('dimensionsLead')}</p>
-                    </div>
-                    <ActionButton action="create" onClick={() => setSearch({new: "1"})}><Plus size={16} className="me-1" />{t('newDimension')}</ActionButton>
-                </Card.Body>
-            </Card>
+            <PageHeader description={t('dimensionsLead')}
+                actions={<ActionButton action="create" size="sm" onClick={() => setSearch({new: "1"})}><Plus size={16} className="me-1" />{t('newDimension')}</ActionButton>} />
 
             {data.length === 0 ? (
                 <Card className="card-border text-center p-5">
@@ -277,6 +271,12 @@ export function DimensionDetail() {
 
     return (
         <Page>
+            <PageHeader actions={(
+                <>
+                    <ActionButton action="edit" variant="outline-secondary" size="sm" onClick={() => setEditing(true)}><Edit2 size={14} className="me-1" />{t('edit')}</ActionButton>
+                    <ActionButton action="create" size="sm" onClick={() => setValueModal({value: null, parentId: null})}><Plus size={14} className="me-1" />{t('addValue')}</ActionButton>
+                </>
+            )} />
             <Card className="card-border mb-3">
                 <Card.Body className="d-flex flex-wrap align-items-center gap-3">
                     <span className="dimension-card-icon"><Tag size={18} /></span>
@@ -289,8 +289,6 @@ export function DimensionDetail() {
                                 : <span className="text-muted">{t('optionalOnDocuments')}</span>}
                         </div>
                     </div>
-                    <ActionButton action="edit" variant="outline-secondary" size="sm" onClick={() => setEditing(true)}><Edit2 size={14} className="me-1" />{t('edit')}</ActionButton>
-                    <ActionButton action="create" size="sm" onClick={() => setValueModal({value: null, parentId: null})}><Plus size={14} className="me-1" />{t('addValue')}</ActionButton>
                 </Card.Body>
             </Card>
 

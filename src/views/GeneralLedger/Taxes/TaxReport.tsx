@@ -1,7 +1,7 @@
 import {useCallback, useState} from "react";
 import {formatDate} from "@/utils/display-format";
 import {DocRef} from "@/views/Documents/DocumentPreview";
-import {Badge, Card, Form, Table} from "react-bootstrap";
+import {Alert, Badge, Card, Form, Table} from "react-bootstrap";
 import {Link} from "@/components/Access/Guarded";
 import type {TaxDetailRow} from "@/apis/models/ledger";
 import {ledgerApi} from "@/apis/requests/ledger-api";
@@ -9,6 +9,7 @@ import {ConditionalError} from "@/components/Display/ErrorBoundary";
 import {AutoGenerateRemoteTable} from "@/components/@hk-data-table/tables";
 import {useSmartTranslation} from "@/hooks/use-translation";
 import {accountLedgerPath, ledgerDocumentPath} from "../gl-menu";
+import {reportPath} from "@/views/Reports/report-menu";
 import {DateRangeBar, money, ReportPage, useYearToDate} from "../shared/report-ui";
 
 const NO_FILTERS = {};
@@ -40,6 +41,11 @@ export function TaxReport() {
         >
             {error ? <ConditionalError error={error} /> : isLoading || !data ? <div className="loader-pendulums my-5" /> : (
                 <>
+                    {/* this page is by document date and nets purchase tax, which SST doesn't allow */}
+                    <Alert variant="info" className="py-2 small">
+                        {t('taxSstReturnHint')}{' '}
+                        <Link to={reportPath("gl", "sst_return")} className="fw-semibold">{t('taxSstReturnLink')}</Link>
+                    </Alert>
                     <div className="table-responsive mb-4">
                         <Table size="sm" className="gl-tree mb-0">
                             <thead>

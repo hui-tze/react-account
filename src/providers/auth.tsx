@@ -115,7 +115,7 @@ export function Auth({children}: { children: ReactNode }) {
             });
     };
 
-    const value = {token, signIn, signOut, updateUser, updatePermissions, locked: idle.locked, lock: idle.lock, unlock};
+    const value = {token, signIn, signOut, updateUser, updatePermissions, locked: idle.locked, lock: () => idle.lock("manual"), unlock};
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

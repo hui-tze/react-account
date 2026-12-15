@@ -10,6 +10,8 @@ import {einvoiceModule} from '@/views/Einvoice/einvoice-menu';
 import {glModule} from '@/views/GeneralLedger/gl-menu';
 import {bankingModule} from '@/views/Banking/banking-menu';
 import {dimensionsModule} from '@/views/Dimensions/dimensions-menu';
+import {fixedAssetsModule} from '@/views/FixedAssets/assets-menu';
+import {accessModule} from '@/views/Access/access-menu';
 
 export interface ModuleSidebarItem {
     name: string;
@@ -59,4 +61,6 @@ export const ModuleSidebarMenu: Record<string, ModuleSidebarConfig> = {
     gl: glModule,
     banking: bankingModule,
     dimensions: dimensionsModule,
+    assets: fixedAssetsModule,
+    access: accessModule,
 };

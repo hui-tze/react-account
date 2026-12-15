@@ -4,6 +4,7 @@ import {Badge, Card, Col, Form, Row} from "react-bootstrap";
 import {CheckSquare, List, Settings} from "react-feather";
 import {useParams} from "react-router-dom";
 import {Link} from "@/components/Access/Guarded";
+import {PageHeader} from "@/layout/Module/PageHeader";
 import SimpleBar from "simplebar-react";
 import type {SWRResponse} from "swr";
 import type {BankRegisterRow, BankRegisterSummary} from "@/apis/models/banking";
@@ -122,12 +123,9 @@ export function BankAccountRegister() {
             rowClassName={(row) => row.status === "inactive" ? "gl-row-voided" : undefined}
             toolbar={(
                 <>
-                    <div className="d-flex flex-wrap align-items-center gap-2 pt-3">
-                        <h5 className="mb-0 me-2">{account?.account_name}</h5>
-                        <span className="text-muted small">{account?.account_number}</span>
-                        <Link to={bankReconcilePath(Number(id))} className="btn btn-sm btn-outline-secondary ms-auto"><CheckSquare size={14} className="me-1" />{t('menu_Reconciliation')}</Link>
-                    </div>
-                    <Row className="g-2 py-3 align-items-center">
+                    <PageHeader title={account?.account_name} description={account?.account_number}
+                        actions={<Link to={bankReconcilePath(Number(id))} className="btn btn-sm btn-outline-secondary"><CheckSquare size={14} className="me-1" />{t('menu_Reconciliation')}</Link>} />
+                    <Row className="filter-bar">
                         <Col md={3}><SearchBox value={filters.q} onChange={set("q")} placeholder={t('referenceNo')} /></Col>
                         <Col md="auto" className="d-flex align-items-center gap-2">
                             <Form.Control type="date" value={filters.date_from} onChange={(e) => set("date_from")(e.target.value)} aria-label={t('dateFrom')} />

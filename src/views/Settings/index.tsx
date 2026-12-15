@@ -65,7 +65,11 @@ export default function SettingsHome() {
                         </div>
                     </div>
 
-                    {sections.length === 0 ? (
+                    {allowed.length === 0 ? (
+                        <div className="settings-hub-empty">
+                            <p className="mb-0 fw-medium">{t('settingsHubNothingAllowed')}</p>
+                        </div>
+                    ) : sections.length === 0 ? (
                         <div className="settings-hub-empty">
                             <Search size={28} />
                             <p className="mb-1 fw-medium">{t('settingsHubNoMatch', {query: query.trim()})}</p>

@@ -38,10 +38,12 @@ export function GlChartOfAccounts() {
                 <>
                     <span className="small text-muted">{t('glBalanceAsOf')}</span>
                     <Form.Control type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} style={{width: 170}} />
-                    <Link to={GL_CHART_SETTINGS_PATH} className="btn btn-sm btn-outline-primary">
-                        <Edit2 size={14} className="me-1" />{t('glEditChart')}
-                    </Link>
                 </>
+            )}
+            actions={(
+                <Link to={GL_CHART_SETTINGS_PATH} className="btn btn-sm btn-outline-secondary">
+                    <Edit2 size={14} className="me-1" />{t('glEditChart')}
+                </Link>
             )}
         >
             {error ? <ConditionalError error={error} /> : isLoading || !data ? <Loading /> : (

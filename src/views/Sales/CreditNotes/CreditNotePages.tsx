@@ -1,8 +1,8 @@
 import {useRef} from "react";
-import {ActionButton, Can} from "@/components/Access/Guarded";
+import {ActionButton, Can, Link} from "@/components/Access/Guarded";
 import {DocRef} from "@/views/Documents/DocumentPreview";
 import {Button} from "react-bootstrap";
-import {XCircle} from "react-feather";
+import {RotateCcw, XCircle} from "react-feather";
 import {useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {CustomerTransDocument} from "@/apis/models/sales-document";
 import {creditNoteApi, CreditNoteRequest, invoiceApi} from "@/apis/requests/sales-billing-api";
@@ -11,7 +11,7 @@ import {useConfirmAction} from "@/hooks/use-confirmation-action";
 import {useNotification} from "@/hooks/notification";
 import {formatDecimal} from "@/views/Inventory/shared/options";
 import {useSmartTranslation} from "@/hooks/use-translation";
-import {CREDIT_NOTES_PATH, INVOICES_PATH} from "../sales-menu";
+import {CREDIT_NOTES_PATH, INVOICES_PATH, REFUNDS_PATH} from "../sales-menu";
 import {DocumentBanner} from "../shared/DocumentBanner";
 import {useEinvoiceVoidCheck} from "@/views/Einvoice/shared/einvoice-ui";
 import {DocumentSummary} from "../shared/DocumentSummary";
@@ -115,18 +115,25 @@ export function ViewCreditNote() {
                     einvoice={{transType: "customer_credit_note", transId: note.id, live: note.status === "active"}}
                     source={note.source_transaction ? {type: "sales_invoice", id: note.source_transaction.id, reference_no: note.source_transaction.reference_no} : null}
                     actions={note.status === "active" ? (
-                        <ActionButton variant="outline-danger" size="sm" onClick={() => einvoice.guard(() => confirmAndExecute(async () => {
-                            try {
-                                await creditNoteApi.void(note.id, null);
-                                notify.success(t('creditNoteVoided'));
-                                await mutate();
-                                await einvoice.refresh();
-                            } catch (err) {
-                                notify.error(err);
-                            }
-                        }, {text: einvoice.confirmText(t('voidCreditNoteText', {ref: note.reference_no}))}))}>
-                            <XCircle size={14} className="me-1" />{t('void')}
-                        </ActionButton>
+                        <>
+                            {(note.unallocated ?? 0) > 0 && (
+                                <Link to={`${REFUNDS_PATH}/create?credit=${note.id}&kind=credit_note`} className="btn btn-outline-primary btn-sm">
+                                    <RotateCcw size={14} className="me-1" />{t('refundToCustomer')}
+                                </Link>
+                            )}
+                            <ActionButton variant="outline-danger" size="sm" onClick={() => einvoice.guard(() => confirmAndExecute(async () => {
+                                try {
+                                    await creditNoteApi.void(note.id, null);
+                                    notify.success(t('creditNoteVoided'));
+                                    await mutate();
+                                    await einvoice.refresh();
+                                } catch (err) {
+                                    notify.error(err);
+                                }
+                            }, {text: einvoice.confirmText(t('voidCreditNoteText', {ref: note.reference_no}))}))}>
+                                <XCircle size={14} className="me-1" />{t('void')}
+                            </ActionButton>
+                        </>
                     ) : undefined}
                 />
             )}

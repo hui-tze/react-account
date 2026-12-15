@@ -188,8 +188,8 @@ export default function ItemMovements() {
             rowClassName={(row) => isSummaryRow(row) ? "table-light" : undefined}
             columns={columns}
             toolbar={(
-                <div className="py-3">
-                    <Row className="g-2 align-items-center">
+                <div className="mb-3">
+                    <Row className="filter-bar mb-2">
                         <Col md={4}>
                             <Select
                                 options={itemOptions}

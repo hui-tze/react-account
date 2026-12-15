@@ -1,4 +1,6 @@
 import {ReactNode, useEffect} from "react";
+import {ExchangeRateField} from "@/views/Sales/shared/ExchangeRateField";
+import {BankAmountField, bankLabel, useBankCrossing} from "@/views/Sales/shared/BankAmountField";
 import {Col, Row} from "react-bootstrap";
 import {useWatch} from "react-hook-form";
 import {useRequestForm} from "@/hooks/use-request-handler";
@@ -18,7 +20,7 @@ import {AllocationTable, appliedTotal, toAllocations} from "@/views/Sales/shared
 import {DocCard, DocPair, DocTotal} from "@/views/Sales/shared/DocCard";
 import {EntryChecks, useErrorCheck} from "@/views/Sales/shared/EntryLayout";
 import {SupplierPicker} from "../shared/SupplierSection";
-import {useBillRows} from "../shared/ApplySupplierCredit";
+import {billApplications, supplierRefunded, useBillRows} from "../shared/ApplySupplierCredit";
 import {applyDimensionDefaults, DimensionFields} from "@/views/Dimensions/shared/DimensionFields";
 
 type SupplierPaymentFormProps = {
@@ -50,6 +52,7 @@ export function SupplierPaymentForm({record, forBill, backTo, onSubmit, onSucces
                 trans_date: record?.trans_date ?? today(),
                 amount: record ? Number(record.grand_total) : (forBill?.balance ?? null),
                 bank_charge: Number(record?.bank_charge ?? 0),
+                bank_amount: record?.bank_amount !== undefined ? Number(record.bank_amount) : null,
                 discount: Number(record?.discount_total ?? 0),
                 exchange_rate: record && Number(record.exchange_rate) !== 1 ? Number(record.exchange_rate) : null,
                 payment_ref: record?.supplier_invoice_no ?? "",
@@ -60,7 +63,7 @@ export function SupplierPaymentForm({record, forBill, backTo, onSubmit, onSucces
         },
     });
 
-    const [supplierId, amount, discount, pay] = useWatch({control, name: ["supplier_id", "amount", "discount", "pay"]});
+    const [supplierId, amount, discount, pay, bankAccountId] = useWatch({control, name: ["supplier_id", "amount", "discount", "pay", "bank_account_id"]});
     const {data: suppliers} = useGetSupplierOptions();
     const {data: banks} = useGetBankAccountOptions();
     const {data: currencies} = useGetCurrencyOptions();
@@ -68,10 +71,13 @@ export function SupplierPaymentForm({record, forBill, backTo, onSubmit, onSucces
 
     const supplier = suppliers?.find(s => s.id === supplierId);
     const currency = currencies?.find(c => c.id === supplier?.currency_id);
+    // a bank account in another currency: the amount in its currency is entered too
+    const bankCurrency = currencies?.find(c => c.id === banks?.find(b => b.id === bankAccountId)?.currency_id);
+    const {cross, rateFromBank} = useBankCrossing(control, bankCurrency, currency);
 
     // (re)fill the pay column when the supplier's bills arrive
     useEffect(() => {
-        const own = new Map((record?.allocations ?? []).map(a => [a.id, Number(a.amount)]));
+        const own = new Map(billApplications(record).map(a => [a.id, Number(a.amount)]));
         setValue("pay", rows.map(row => {
             if (record) return own.get(row.id) ?? 0;
             if (forBill && row.id === forBill.id) return row.open;
@@ -79,12 +85,14 @@ export function SupplierPaymentForm({record, forBill, backTo, onSubmit, onSucces
         }));
     }, [rows, record, forBill, setValue]);
 
-    const available = roundMoney((Number(amount) || 0) + (Number(discount) || 0));
+    // what the supplier refunded of this payment can't be applied to bills
+    const refunded = supplierRefunded(record);
+    const available = roundMoney((Number(amount) || 0) + (Number(discount) || 0) - refunded);
     const applied = appliedTotal(pay);
 
     const bankOptions = (banks ?? [])
-        .filter(b => (b.status === "active" && (!supplier?.currency_id || !b.currency_id || b.currency_id === supplier.currency_id)) || b.id === record?.bank_account_id)
-        .map(b => ({value: b.id, label: b.account_name ?? `#${b.id}`}));
+        .filter(b => b.status === "active" || b.id === record?.bank_account_id)
+        .map(b => ({value: b.id, label: bankLabel(b, currencies, supplier?.currency_id)}));
 
     const submit = async (values: PaymentValues) => {
         if (applied > available + 0.005) {
@@ -98,10 +106,11 @@ export function SupplierPaymentForm({record, forBill, backTo, onSubmit, onSucces
                 reference_no: values.reference_no.trim(),
                 payment_ref: blankToNull(values.payment_ref),
                 remarks: blankToNull(values.remarks),
+                bank_amount: cross ? values.bank_amount : null,
                 allocations: toAllocations(rows, payColumn),
             });
         } catch (e) {
-            applyServerErrors(e, setError, ["reference_no", "supplier_id", "bank_account_id", "trans_date", "amount", "bank_charge", "discount", "exchange_rate", "dimensions", "accounts"]);
+            applyServerErrors(e, setError, ["reference_no", "supplier_id", "bank_account_id", "trans_date", "amount", "bank_charge", "bank_amount", "discount", "exchange_rate", "dimensions", "accounts"]);
             throw e;
         }
     };
@@ -159,8 +168,11 @@ export function SupplierPaymentForm({record, forBill, backTo, onSubmit, onSucces
                             <TextField control={control} name="amount" label={currency?.code ? t('amountPaidIn', {code: currency.code}) : t('amountPaid')} type="number" numeric required step="0.01" min={0} disabled={readOnly}
                                 rules={{validate: (v) => Number(v) > 0 || t('valueMustBePositive')}} />
                         </Col>
+                        {cross && bankCurrency && currency && (
+                            <BankAmountField control={control} bankCurrency={bankCurrency} partyCurrency={currency} amount={Number(amount) || 0} rateFromBank={rateFromBank} direction="out" readOnly={readOnly} />
+                        )}
                         <Col sm={6}>
-                            <TextField control={control} name="bank_charge" label={t('bankCharge')} type="number" numeric step="0.01" min={0} disabled={readOnly} hint={t('supplierBankChargeHint')} />
+                            <TextField control={control} name="bank_charge" label={cross && bankCurrency ? t('bankChargeIn', {code: bankCurrency.code}) : t('bankCharge')} type="number" numeric step="0.01" min={0} disabled={readOnly} hint={t('supplierBankChargeHint')} />
                         </Col>
                         <Col sm={6}>
                             <TextField control={control} name="discount" label={t('discountReceived')} type="number" numeric step="0.01" min={0} disabled={readOnly} hint={t('discountReceivedHint')} />
@@ -171,6 +183,9 @@ export function SupplierPaymentForm({record, forBill, backTo, onSubmit, onSucces
                         <Col sm={6}>
                             <TextField control={control} name="reference_no" label={t('paymentVoucherNo')} maxLength={255} disabled={readOnly} placeholder={record ? undefined : t('autoGenerated')} />
                         </Col>
+                        {!rateFromBank && (
+                            <ExchangeRateField control={control} currency={currency} total={Number(amount) || 0} savedRate={record?.exchange_rate} locked={!!record} readOnly={readOnly} />
+                        )}
                         <DimensionFields control={control} readOnly={readOnly} />
                     </Row>
                 </DocCard>
@@ -180,6 +195,7 @@ export function SupplierPaymentForm({record, forBill, backTo, onSubmit, onSucces
                 sources={[
                     {label: t('amountPaid'), amount: Number(amount) || 0},
                     ...((Number(discount) || 0) > 0 ? [{label: t('discountReceived'), amount: Number(discount)}] : []),
+                    ...(refunded > 0 ? [{label: t('refunded'), amount: -refunded}] : []),
                 ]}
                 hint={t('applyToBillsHint')} emptyText={supplierId ? t('noOpenBills') : t('pickSupplierFirst')} />
 

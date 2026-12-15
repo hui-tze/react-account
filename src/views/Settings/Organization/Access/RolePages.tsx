@@ -3,6 +3,7 @@ import {Badge, Button, Card, Col, Form, Row, Table} from "react-bootstrap";
 import {Info, Lock, Plus, Shield, Trash2, Users} from "react-feather";
 import {useNavigate, useParams} from "react-router-dom";
 import {Link} from "@/components/Access/Guarded";
+import {PageHeader} from "@/layout/Module/PageHeader";
 import SimpleBar from "simplebar-react";
 import {Controller, useWatch} from "react-hook-form";
 import {accessApi, AccessAction, AccessCatalogue, AccessRole, RoleRequest} from "@/apis/requests/access-api";
@@ -16,8 +17,9 @@ import {useAccess} from "@/providers/access";
 import SettingsFormPage from "@/views/Settings/shared/SettingsFormPage";
 import {applyServerErrors} from "@/views/Inventory/shared/document";
 
-export const ROLES_PATH = "/settings/user-management/roles";
-export const USERS_PATH = "/settings/user-management/users";
+// the pages are served by the User & Access module (/access)
+export {ROLES_PATH, USERS_PATH} from "@/views/Access/access-menu";
+import {ROLES_PATH, USERS_PATH} from "@/views/Access/access-menu";
 
 const Loading = () => <div className="loader-pendulums my-5" />;
 
@@ -63,19 +65,14 @@ export function Roles() {
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
                 <div className="container-fluid py-3">
-                    <Card className="card-border mb-3 access-intro">
-                        <Card.Body className="d-flex flex-wrap align-items-center gap-3">
-                            <span className="access-intro-icon"><Shield size={20} /></span>
-                            <div className="flex-grow-1" style={{minWidth: 240}}>
-                                <h5 className="mb-1">{t('menu_RolesAccess')}</h5>
-                                <p className="text-muted small mb-0">{t('rolesLead')}</p>
-                            </div>
+                    <PageHeader description={t('rolesLead')} actions={(
+                        <>
                             <Link to={USERS_PATH} className="btn btn-outline-secondary btn-sm"><Users size={14} className="me-1" />{t('menu_Users')}</Link>
                             {canModule("users", "create") && (
                                 <Link to={`${ROLES_PATH}/create`} className="btn btn-primary btn-sm"><Plus size={14} className="me-1" />{t('newRole')}</Link>
                             )}
-                        </Card.Body>
-                    </Card>
+                        </>
+                    )} />
 
                     <Row className="g-3">
                         {roles.map(role => {

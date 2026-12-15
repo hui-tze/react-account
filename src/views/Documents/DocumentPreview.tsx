@@ -16,6 +16,7 @@ import {EinvoiceStatusBadge, EnvironmentBadge, formatDateTime} from "@/views/Ein
 import {EINVOICE_DOCUMENTS_PATH} from "@/views/Einvoice/einvoice-menu";
 import {ledgerDocumentPath} from "@/views/GeneralLedger/gl-menu";
 import {DimensionTagsText} from "@/views/Dimensions/shared/DimensionFields";
+import {GlEntriesButton} from "@/views/GeneralLedger/shared/GlEntriesButton";
 import {useAccess} from "@/providers/access";
 import {DOCUMENT_TYPE_MODULES} from "@/constants/permissions";
 
@@ -28,13 +29,15 @@ const LABEL_KEYS: Record<string, string> = {
     payment_reference: 'docPaymentReference', source_reference: 'sourceReference',
     remarks: 'remarks', internal_notes: 'internalNoteNotPrinted', memo: 'memo',
     subtotal: 'subtotal', discount: 'discount', tax: 'tax', total: 'total', paid: 'paid', balance_due: 'balanceDue',
-    amount_paid: 'amount', bank_charge: 'bankCharge', unallocated: 'unallocated', amount: 'amount', amount_received: 'amountReceived',
+    amount_paid: 'amount', bank_charge: 'bankCharge', unallocated: 'unallocated', amount: 'amount', amount_received: 'amountReceived', bank_amount: 'docBankAmount',
     total_debit: 'totalDebit', total_credit: 'totalCredit',
     pos: 'posCounter', payment_method: 'posPaymentMethod', tendered: 'posCashReceived', change: 'posChangeLabel',
     no: '#', item: 'item', description: 'description', quantity: 'qty', uom: 'uom', unit_price: 'unitPrice',
     account: 'account', dimensions: 'dimensions', debit: 'debit', credit: 'credit',
 };
 const NUMERIC = ["quantity", "unit_price", "discount", "tax", "amount", "debit", "credit"];
+// documents that never post to the ledger
+const NO_LEDGER = ["sales_quotation", "sales_order", "purchase_order"];
 // shown in the header strip instead of the details grid
 const HEADLINE_DATES = ["date", "due_date"];
 
@@ -49,7 +52,8 @@ function familyOf(type: string): {icon: ReactNode, tone: string} {
     if (type === "delivery_note" || type === "purchase_order_delivery") {
         return {icon: <Truck size={20} />, tone: type === "delivery_note" ? "sales" : "purchase"};
     }
-    if (["purchase_order", "supplier_bill", "self_billed_invoice", "supplier_credit_note", "self_billed_credit_note", "supplier_payment"].includes(type)) {
+    if (["purchase_order", "supplier_bill", "self_billed_invoice", "supplier_credit_note", "self_billed_credit_note", "supplier_payment",
+        "supplier_debit_note", "self_billed_debit_note", "supplier_refund", "self_billed_refund_note"].includes(type)) {
         return {icon: <ShoppingCart size={20} />, tone: "purchase"};
     }
     return {icon: <FileText size={20} />, tone: "sales"};
@@ -366,7 +370,7 @@ function Body({doc}: {doc: DocumentView}) {
                         {doc.totals.map((row, i) => (
                             <div key={`${row.key}-${i}`} className={classNames("dp-total-row", {"is-grand": row.strong, "is-negative": row.amount < 0})}>
                                 <span>{label(row.key, row.label)}</span>
-                                <span>{row.strong && <small>{row.currency ?? doc.currency ?? ""} </small>}{formatDecimal(row.amount)}</span>
+                                <span>{(row.strong || (row.currency && row.currency !== doc.currency)) && <small>{row.currency ?? doc.currency ?? ""} </small>}{formatDecimal(row.amount)}</span>
                             </div>
                         ))}
                     </div>
@@ -422,6 +426,7 @@ export function DocumentPreviewModal({type, id, onClose}: {type: string, id: num
             </Modal.Body>
             <Modal.Footer className="dp-footer">
                 {openPath && <Link to={openPath} className="btn btn-outline-secondary dp-footer-open" onClick={onClose}>{t('openDocument')}</Link>}
+                {!NO_LEDGER.includes(type) && <GlEntriesButton type={type} id={id} variant="button" />}
                 <Button variant="light" className="d-none d-md-inline-block" onClick={onClose}>{t('close')}</Button>
                 <Button className="dp-footer-print" onClick={() => void print(type, id, data?.reference_no ?? null)} disabled={printing || !data}>
                     {printing ? <Spinner size="sm" className="me-2" /> : <Printer size={15} className="me-2" />}{t('printPdf')}

@@ -1,6 +1,5 @@
 import {ComponentType} from "react";
 import {
-    Archive,
     BookOpen,
     Box,
     Briefcase,
@@ -9,17 +8,18 @@ import {
     CreditCard,
     DollarSign,
     FileText,
+    Flag,
     Folder,
     Grid,
     Home,
     Layers,
+    Mail,
     MapPin,
     Monitor,
     Package,
     Percent,
     Send,
     Settings,
-    Shield,
     Sliders,
     Tag,
     TrendingUp,
@@ -29,7 +29,6 @@ import {
 export type SettingsModule =
     | "settings_organization"
     | "settings_einvoice"
-    | "settings_users"
     | "settings_sales"
     | "settings_inventory"
     | "settings_banking"
@@ -72,7 +71,7 @@ export const settingsSections: SettingsSection[] = [
             {name: "Display Preference", path: "/settings/organization/display-preference", icon: Monitor, descriptionKey: "settingsHubDisplayPreferenceDesc"},
             {name: "Document No", path: "/settings/organization/document-numbering", icon: FileText, descriptionKey: "settingsHubDocumentNoDesc"},
             {name: "System Setup", path: "/settings/organization/system-setup", icon: Settings, descriptionKey: "settingsHubSystemSetupDesc"},
-            {name: "Opening Balance", path: "/settings/organization/opening-balance", icon: Archive, descriptionKey: "settingsHubOpeningBalanceDesc", comingSoon: true},
+            {name: "Email & Notifications", path: "/settings/organization/email-notifications", icon: Mail, descriptionKey: "settingsHubEmailNotificationsDesc"},
         ],
     },
     {
@@ -85,18 +84,6 @@ export const settingsSections: SettingsSection[] = [
         items: [
             // also in the E-Invoice module at /einvoice/settings
             {name: "MyInvois Settings", path: "/settings/einvoice/myinvois", icon: Send, descriptionKey: "settingsHubEinvoiceDesc"},
-        ],
-    },
-    {
-        module: "settings_users",
-        title: "User Management",
-        icon: Users,
-        path: "/settings/user-management",
-        descriptionKey: "settingsHubUserManagementDesc",
-        accentRgb: "108, 117, 125",
-        items: [
-            {name: "Users", path: "/settings/user-management/users", icon: Users, descriptionKey: "settingsHubUsersDesc"},
-            {name: "Roles & Access", path: "/settings/user-management/roles", icon: Shield, descriptionKey: "settingsHubRolesDesc"},
         ],
     },
     {
@@ -153,6 +140,8 @@ export const settingsSections: SettingsSection[] = [
             {name: "Chart of Accounts", path: "/gl/setup/chart-of-accounts", icon: Layers, descriptionKey: "settingsHubChartOfAccountsDesc"},
             {name: "Currencies", path: "/gl/setup/currencies", icon: DollarSign, descriptionKey: "settingsHubCurrenciesDesc"},
             {name: "Exchange Rates", path: "/gl/setup/exchange-rates", icon: TrendingUp, descriptionKey: "settingsHubExchangeRatesDesc"},
+            // bringing balances over from a previous system
+            {name: "Opening Balances", path: "/gl/setup/opening-balances", icon: Flag, descriptionKey: "settingsHubOpeningBalancesDesc"},
         ],
     },
     {
@@ -169,6 +158,27 @@ export const settingsSections: SettingsSection[] = [
         ],
     },
 ];
+
+/**
+ * Description key of the settings screen at `pathname` (shown under the breadcrumb). A screen is
+ * reachable both under its module (/sales/setup/sales-areas) and under Settings
+ * (/settings/sales/sales-areas), so outside the exact path its last segment is compared. Only the
+ * listing / single page itself matches — not its create / edit pages.
+ */
+export function settingsDescriptionKey(pathname: string): string | undefined {
+    const path = pathname.replace(/\/+$/, "");
+    const inSettings = path.startsWith("/settings/") || path.includes("/setup/");
+    for (const section of settingsSections) {
+        for (const item of section.items) {
+            if (item.comingSoon) continue;
+            const segment = item.path.split("/").pop();
+            if (path === item.path || (inSettings && path.endsWith(`/${segment}`))) {
+                return item.descriptionKey;
+            }
+        }
+    }
+    return undefined;
+}
 
 /**
  * The "Setup" section of a module's sidebar: that module's settings screens, which live under the

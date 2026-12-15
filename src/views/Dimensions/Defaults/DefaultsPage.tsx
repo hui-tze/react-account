@@ -2,6 +2,7 @@ import {useMemo, useState} from "react";
 import {Card, Form, Nav, Spinner, Table} from "react-bootstrap";
 import {Check} from "react-feather";
 import {Link} from "@/components/Access/Guarded";
+import {PageHeader} from "@/layout/Module/PageHeader";
 import SimpleBar from "simplebar-react";
 import type {DimensionAssignable, DimensionTag} from "@/apis/models/dimension";
 import {dimensionApi} from "@/apis/requests/dimension-api";
@@ -90,10 +91,9 @@ export function DefaultsPage() {
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
                 <div className="container-fluid py-3">
+                    <PageHeader description={t('defaultsLead')} />
                     <Card className="card-border">
                         <Card.Header className="pb-0 border-bottom-0">
-                            <h5 className="mb-1">{t('menu_DefaultValues')}</h5>
-                            <p className="small text-muted mb-3">{t('defaultsLead')}</p>
                             <Nav variant="tabs" activeKey={type} onSelect={(k) => { setType(k as DimensionAssignable); setQuery(""); setSavedId(null); }}>
                                 {TABS.map(x => (
                                     <Nav.Item key={x.type}><Nav.Link eventKey={x.type}>{t(x.labelKey)}</Nav.Link></Nav.Item>

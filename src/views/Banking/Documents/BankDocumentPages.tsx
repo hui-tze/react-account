@@ -18,6 +18,7 @@ import {useRequestForm} from "@/hooks/use-request-handler";
 import {useNotification} from "@/hooks/notification";
 import {useSmartTranslation} from "@/hooks/use-translation";
 import SettingsListPage from "@/views/Settings/shared/SettingsListPage";
+import {GlEntriesButton} from "@/views/GeneralLedger/shared/GlEntriesButton";
 import SettingsFormPage, {FormSectionTitle} from "@/views/Settings/shared/SettingsFormPage";
 import {SearchBox} from "@/views/Sales/shared/SearchBox";
 import {DocCard, DocTotal, FactsGrid} from "@/views/Sales/shared/DocCard";
@@ -79,7 +80,7 @@ export function BankTransactions() {
             editPath={(row) => `${BANK_TRANSACTIONS_PATH}/${row.id}`}
             rowClassName={(row) => row.status === "voided" ? "gl-row-voided" : undefined}
             toolbar={(
-                <Row className="g-2 py-3 align-items-center">
+                <Row className="filter-bar">
                     <Col md={3}><SearchBox value={filters.q} onChange={set("q")} placeholder={t('bankSearchDocuments')} /></Col>
                     <Col md="auto">
                         <Form.Select value={filters.trans_type} onChange={(e) => set("trans_type")(e.target.value)} aria-label={t('documentType')}>
@@ -124,6 +125,7 @@ export function BankTransactions() {
                 {accessor: "status", title: t('status'), render: (row) => row.status === "voided"
                     ? <Badge bg="light" className="badge-soft-danger">{t('salesState_voided')}</Badge>
                     : <Badge bg="light" className="badge-soft-success">{t('journalPosted')}</Badge>},
+                {accessor: undefined, title: "", tdClasses: "text-end", render: (row) => <GlEntriesButton type={row.trans_type} id={row.id} />},
             ]}
         />
     );

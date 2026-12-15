@@ -1,18 +1,18 @@
 import {useRef} from "react";
-import {ActionButton} from "@/components/Access/Guarded";
+import {ActionButton, Link} from "@/components/Access/Guarded";
 import {DocRef} from "@/views/Documents/DocumentPreview";
 import {Button} from "react-bootstrap";
-import {XCircle} from "react-feather";
+import {RotateCcw, XCircle} from "react-feather";
 import {useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {SupplierTransDocument} from "@/apis/models/purchase-document";
-import {BillKind, billApis, supplierPaymentApi} from "@/apis/requests/purchase-api";
+import {BillKind, billApis, supplierDebitNoteApis, supplierPaymentApi} from "@/apis/requests/purchase-api";
 import {ConditionalError} from "@/components/Display/ErrorBoundary";
 import {formatDecimal} from "@/views/Inventory/shared/options";
 import {useSmartTranslation} from "@/hooks/use-translation";
 import {DocumentBanner} from "@/views/Sales/shared/DocumentBanner";
 import {SalesListPage} from "@/views/Sales/shared/SalesListPage";
 import {SalesStateBadge} from "@/views/Sales/shared/SalesStateBadge";
-import {purchaseDocumentPath, SUPPLIER_PAYMENTS_PATH} from "../purchases-menu";
+import {purchaseDocumentPath, SUPPLIER_PAYMENTS_PATH, SUPPLIER_REFUNDS_PATH} from "../purchases-menu";
 import {Loading, refreshPurchaseLists, useDocumentAction, useSupplierFilter} from "../shared/page-helpers";
 import {SupplierPaymentForm} from "./SupplierPaymentForm";
 
@@ -40,19 +40,23 @@ export function SupplierPayments() {
     );
 }
 
-/** /purchases/payments/create, or ?bill=ID(&kind=self_billed) to pay that bill. */
+/** /purchases/payments/create, or ?bill=ID / ?debit_note=ID (&kind=self_billed) to pay that bill or debit note. */
 export function CreateSupplierPayment() {
     const navigate = useNavigate();
     const [search] = useSearchParams();
     const createdId = useRef<number>();
     const billId = search.get("bill");
+    const debitNoteId = search.get("debit_note");
     const kind: BillKind = search.get("kind") === "self_billed" ? "self_billed" : "bill";
-    const {data: bill, error} = billApis[kind].useGetOne(billId, {revalidateOnFocus: false});
+    const {data: billDoc, error: billError} = billApis[kind].useGetOne(billId, {revalidateOnFocus: false});
+    const {data: debitNote, error: debitNoteError} = supplierDebitNoteApis[kind].useGetOne(debitNoteId, {revalidateOnFocus: false});
+    const bill = billDoc ?? debitNote;
+    const error = billError ?? debitNoteError;
 
-    if (billId && error) {
+    if ((billId || debitNoteId) && error) {
         return <ConditionalError error={error} />;
     }
-    if (billId && !bill) {
+    if ((billId || debitNoteId) && !bill) {
         return <Loading />;
     }
 
@@ -99,9 +103,16 @@ export function EditSupplierPayment() {
                     related={(payment.allocations ?? []).map(a => ({type: a.type, id: a.id, reference_no: a.reference_no, date: a.date, status: a.status, amount: a.amount}))}
                     pathOf={purchaseDocumentPath}
                     actions={payment.status === "active" ? (
-                        <ActionButton variant="outline-danger" size="sm" onClick={() => run(() => supplierPaymentApi.void(payment.id, null), t('voidPaymentText', {ref: payment.reference_no}), t('paymentVoided'))}>
-                            <XCircle size={14} className="me-1" />{t('void')}
-                        </ActionButton>
+                        <>
+                            {(payment.unallocated ?? 0) > 0 && (
+                                <Link to={`${SUPPLIER_REFUNDS_PATH}/create?credit=${payment.id}&from=payment`} className="btn btn-outline-primary btn-sm">
+                                    <RotateCcw size={14} className="me-1" />{t('recordSupplierRefund')}
+                                </Link>
+                            )}
+                            <ActionButton variant="outline-danger" size="sm" onClick={() => run(() => supplierPaymentApi.void(payment.id, null), t('voidPaymentText', {ref: payment.reference_no}), t('paymentVoided'))}>
+                                <XCircle size={14} className="me-1" />{t('void')}
+                            </ActionButton>
+                        </>
                     ) : undefined}
                 />
             )}

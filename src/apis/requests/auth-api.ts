@@ -50,6 +50,13 @@ export function attemptLogin(email: string, password: string): Promise<Successfu
         .post();
 }
 
+/** Records in the change history that the screen was locked (idle time-out or the lock button). */
+export function reportScreenLocked(reason: "idle" | "manual") {
+    return authApiRequest(`/lock`)
+        .add({reason})
+        .post();
+}
+
 /** Lock screen: checks the signed-in user's password; the session token stays the same. */
 export function unlockScreen(password: string) {
     return authApiRequest(`/unlock`)

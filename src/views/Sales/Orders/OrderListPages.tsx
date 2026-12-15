@@ -57,6 +57,7 @@ export function Quotations() {
     const {t} = useSmartTranslation();
     return (
         <SalesListPage<SalesOrderDocument>
+            ledger={false}
             useGetAll={quotationApi.useGetAll}
             editPath={(row) => `${QUOTATIONS_PATH}/${row.id}`}
             columns={useColumns("quotation")}
@@ -70,6 +71,7 @@ export function SalesOrders() {
     const {t} = useSmartTranslation();
     return (
         <SalesListPage<SalesOrderDocument>
+            ledger={false}
             useGetAll={orderApi.useGetAll}
             editPath={(row) => `${ORDERS_PATH}/${row.id}`}
             columns={useColumns("order")}

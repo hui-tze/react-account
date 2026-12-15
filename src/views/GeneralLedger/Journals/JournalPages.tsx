@@ -61,7 +61,7 @@ export function Journals() {
             editPath={(row) => `${GL_JOURNALS_PATH}/${row.id}`}
             rowClassName={(row) => row.status === "Voided" ? "gl-row-voided" : undefined}
             toolbar={(
-                <Row className="g-2 py-3 align-items-center">
+                <Row className="filter-bar">
                     <Col md={4}><SearchBox value={q} onChange={setQ} placeholder={t('glSearchJournals')} /></Col>
                     <Col md="auto">
                         <Form.Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('status')}>

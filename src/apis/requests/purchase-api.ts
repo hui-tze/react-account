@@ -90,6 +90,40 @@ export type SupplierCreditNoteRequest = {
     lines: SupplierLineRequest[],
 };
 
+/** A supplier / self-billed debit note: extra item charges after a bill (no stock moves). */
+export type SupplierDebitNoteRequest = {
+    reference_no: string,
+    supplier_id: number | null,
+    // the bill it adds to (optional)
+    source_bill_id: number | null,
+    // the supplier's debit note no (self-billed: blank, our reference is used)
+    supplier_invoice_no: string | null,
+    trans_date: string,
+    // blank = from the supplier's payment terms
+    due_date: string | null,
+    exchange_rate: number | null,
+    tax_included: boolean | null,
+    remarks: string | null,
+    dimensions: DimensionTag[],
+    lines: {item_id: number | null, description?: string, quantity: number | null, unit_price: number | null}[],
+};
+
+/** Money a supplier paid back out of the company's unapplied payments / credit notes with them. */
+export type SupplierRefundRequest = {
+    reference_no: string,
+    supplier_id: number | null,
+    bank_account_id: number | null,
+    trans_date: string,
+    // the supplier's refund / transfer reference
+    payment_ref: string | null,
+    exchange_rate: number | null,
+    // the same money in the bank account's currency (only when it differs from the party's)
+    bank_amount?: number | null,
+    remarks: string | null,
+    dimensions: DimensionTag[],
+    credits: {source_id: number, amount: number}[],
+};
+
 export type SupplierPaymentRequest = {
     reference_no: string,
     supplier_id: number | null,
@@ -99,6 +133,8 @@ export type SupplierPaymentRequest = {
     bank_charge: number | null,
     discount: number | null,
     exchange_rate: number | null,
+    // the same money in the bank account's currency (only when it differs from the party's)
+    bank_amount?: number | null,
     payment_ref: string | null,
     remarks: string | null,
     dimensions: DimensionTag[],
@@ -171,6 +207,17 @@ export const supplierCreditNoteApis: Record<BillKind, ReturnType<typeof makeSupp
 };
 
 export const supplierPaymentApi = makeSupplierTransApi<SupplierPaymentRequest>("/supplier-payment");
+
+// debit notes and refunds are not edited either
+export const supplierDebitNoteApis: Record<BillKind, ReturnType<typeof makeSupplierTransApi<SupplierDebitNoteRequest>>> = {
+    bill: makeSupplierTransApi<SupplierDebitNoteRequest>("/supplier-debit-note"),
+    self_billed: makeSupplierTransApi<SupplierDebitNoteRequest>("/self-billed-debit-note"),
+};
+
+export const supplierRefundApis: Record<BillKind, ReturnType<typeof makeSupplierTransApi<SupplierRefundRequest>>> = {
+    bill: makeSupplierTransApi<SupplierRefundRequest>("/supplier-refund"),
+    self_billed: makeSupplierTransApi<SupplierRefundRequest>("/self-billed-refund-note"),
+};
 
 /** A supplier's unpaid bills and unapplied credits (no request until a supplier is chosen). */
 export function useGetSupplierOpenItems(supplierId: number | null | undefined, config?: SWRConfiguration): SWRResponse<SupplierOpenItems> {

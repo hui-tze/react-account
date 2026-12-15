@@ -1,4 +1,4 @@
-import React, { useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {Outlet, useLocation, useMatches} from 'react-router-dom';
 
 import {ModuleSidebar} from './ModuleSidebar';
@@ -7,6 +7,7 @@ import classNames from 'classnames';
 import {SettingsModule} from '@/views/Settings/settings-menu';
 import {useAccess} from '@/providers/access';
 import {NoAccess} from '@/components/Display/NoAccess';
+import {PageHeaderSlotsContext} from './PageHeader';
 
 type ModuleHandle = {
     module?: ModuleName;
@@ -30,6 +31,11 @@ type ModuleName =
 
 const ModuleLayout = () => {
     const [showSidebar, setShowSidebar] = useState(true);
+    // header elements pages render their description / buttons into (see PageHeader)
+    const [descriptionSlot, setDescriptionSlot] = useState<HTMLElement | null>(null);
+    const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+    const [title, setTitle] = useState<string | null>(null);
+    const slots = useMemo(() => ({description: descriptionSlot, actions: actionsSlot, setTitle}), [descriptionSlot, actionsSlot]);
     const matches = useMatches();
     const { pathname } = useLocation();
     const { canPath } = useAccess();
@@ -69,13 +75,18 @@ const ModuleLayout = () => {
 
                 <div className="app-content">
                     <div className="app-detail-wrap">
-                        <ModuleHeader 
-                            toggleSidebar={() => setShowSidebar(!showSidebar)} 
-                            showSidebar={showSidebar}
-                            appOptions={headerOptions}
-                        />
-                        {/* a screen opened by its address that the user's role doesn't allow */}
-                        {canPath(pathname) ? <Outlet /> : <NoAccess />}
+                        <PageHeaderSlotsContext.Provider value={slots}>
+                            <ModuleHeader
+                                toggleSidebar={() => setShowSidebar(!showSidebar)}
+                                showSidebar={showSidebar}
+                                appOptions={headerOptions}
+                                descriptionRef={setDescriptionSlot}
+                                actionsRef={setActionsSlot}
+                                title={title}
+                            />
+                            {/* a screen opened by its address that the user's role doesn't allow */}
+                            {canPath(pathname) ? <Outlet /> : <NoAccess />}
+                        </PageHeaderSlotsContext.Provider>
                     </div>
                 </div>
             </div>

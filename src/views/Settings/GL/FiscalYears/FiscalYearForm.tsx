@@ -68,6 +68,7 @@ export function FiscalYearForm({fiscalYear, onSubmit, onSuccess, onDelete}: Fisc
                                 <Form.Group className="mb-3">
                                     <Form.Label>{t('period')}</Form.Label>
                                     <Form.Check type="switch" id="is_closed" label={t('fiscalYearClosed')} {...register("is_closed")} />
+                                    <Form.Text muted>{t('fiscalYearClosedHint')}</Form.Text>
                                 </Form.Group>
                             </Col>
                         </Row>

@@ -144,7 +144,7 @@ export type DeliveryNoteState = "uninvoiced" | "partially_invoiced" | "invoiced"
 /** A delivery note, invoice or credit note (customer_trans). */
 export type CustomerTransDocument = {
     id: number,
-    trans_type: "delivery_note" | "sales_invoice" | "customer_credit_note",
+    trans_type: "delivery_note" | "sales_invoice" | "customer_credit_note" | "customer_debit_note" | "customer_refund_note",
     trans_no: number,
     reference_no: string,
     customer_id: number,
@@ -200,6 +200,10 @@ export type CustomerTransDocument = {
     bank_account_id?: number | null,
     bank_account?: {id: number, account_name: string | null} | null,
     bank_charge?: string,
+    // payments / refunds: the money in the bank account's currency (= the amount unless it is another currency)
+    bank_amount?: number | string,
+    // refund notes: how the money went back
+    payment_method?: string | null,
 };
 
 /** An invoice a payment / credit note is applied to. */

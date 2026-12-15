@@ -3,6 +3,7 @@ import {Button, Card, Col, Dropdown, Form, Row, Spinner, Table} from "react-boot
 import {ChevronRight, Download, FileText, Play, Printer, RotateCcw, Search} from "react-feather";
 import {Route, useParams, useSearchParams} from "react-router-dom";
 import Select, {type StylesConfig} from "react-select";
+import {PageHeader} from "@/layout/Module/PageHeader";
 import SimpleBar from "simplebar-react";
 import {Link} from "@/components/Access/Guarded";
 import {ConditionalError} from "@/components/Display/ErrorBoundary";
@@ -83,11 +84,8 @@ export function ReportIndex({section}: {section: ReportSectionKey}) {
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
                 <div className="container-fluid py-3">
-                    <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
-                        <div className="me-auto">
-                            <h5 className="mb-1">{t('menu_Reports')}</h5>
-                            <p className="text-muted small mb-0">{t('reportsLead')}</p>
-                        </div>
+                    <PageHeader description={t('reportsLead')} />
+                    <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
                         <div className="position-relative" style={{width: 260}}>
                             <Search size={14} className="position-absolute text-muted" style={{left: 10, top: 10}} />
                             <Form.Control size="sm" value={term} onChange={(e) => setTerm(e.target.value)} placeholder={t('reportsSearch')}
@@ -281,7 +279,7 @@ export function ReportViewer({section}: {section: ReportSectionKey}) {
                             <div className="d-flex flex-wrap align-items-start gap-2 gl-report-head">
                                 <div className="me-auto">
                                     <div className="text-muted small d-none d-print-block">{data?.company}</div>
-                                    <h4 className="mb-1">{title}</h4>
+                                    <h4 className="mb-1 d-none d-print-block">{title}</h4>
                                     {data && data.criteria.length > 0 && (
                                         <div className="text-muted small">
                                             {data.criteria.map(c => (
@@ -292,20 +290,22 @@ export function ReportViewer({section}: {section: ReportSectionKey}) {
                                         </div>
                                     )}
                                 </div>
-                                <div className="d-flex gap-2 d-print-none">
-                                    <Button variant="outline-secondary" size="sm" onClick={() => printElement(sheet.current)} disabled={!data}>
-                                        <Printer size={14} className="me-1" />{t('print')}
-                                    </Button>
-                                    <Dropdown align="end">
-                                        <Dropdown.Toggle variant="outline-secondary" size="sm" disabled={!data || exporting !== null}>
-                                            {exporting ? <Spinner size="sm" className="me-1" /> : <Download size={14} className="me-1" />}{t('reportExport')}
-                                        </Dropdown.Toggle>
-                                        <Dropdown.Menu>
-                                            <Dropdown.Item onClick={() => void download("pdf")}>{t('reportExportPdf')}</Dropdown.Item>
-                                            <Dropdown.Item onClick={() => void download("csv")}>{t('reportExportCsv')}</Dropdown.Item>
-                                        </Dropdown.Menu>
-                                    </Dropdown>
-                                </div>
+                                <PageHeader title={title} description={text.description(meta.key, meta.description)} actions={(
+                                    <>
+                                        <Button variant="outline-secondary" size="sm" onClick={() => printElement(sheet.current)} disabled={!data}>
+                                            <Printer size={14} className="me-1" />{t('print')}
+                                        </Button>
+                                        <Dropdown align="end">
+                                            <Dropdown.Toggle variant="outline-secondary" size="sm" disabled={!data || exporting !== null}>
+                                                {exporting ? <Spinner size="sm" className="me-1" /> : <Download size={14} className="me-1" />}{t('reportExport')}
+                                            </Dropdown.Toggle>
+                                            <Dropdown.Menu>
+                                                <Dropdown.Item onClick={() => void download("pdf")}>{t('reportExportPdf')}</Dropdown.Item>
+                                                <Dropdown.Item onClick={() => void download("csv")}>{t('reportExportCsv')}</Dropdown.Item>
+                                            </Dropdown.Menu>
+                                        </Dropdown>
+                                    </>
+                                )} />
                             </div>
 
                             {error ? <ConditionalError error={error} /> : isLoading || !data ? <Loading /> : (

@@ -1,8 +1,8 @@
 import {useRef} from "react";
-import {ActionButton, Can} from "@/components/Access/Guarded";
+import {ActionButton, Can, Link} from "@/components/Access/Guarded";
 import {DocRef} from "@/views/Documents/DocumentPreview";
 import {Button} from "react-bootstrap";
-import {XCircle} from "react-feather";
+import {RotateCcw, XCircle} from "react-feather";
 import {useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {SupplierTransDocument} from "@/apis/models/purchase-document";
 import {BillKind, billApis, supplierCreditNoteApis, SupplierCreditNoteRequest} from "@/apis/requests/purchase-api";
@@ -14,14 +14,16 @@ import {useEinvoiceVoidCheck} from "@/views/Einvoice/shared/einvoice-ui";
 import {DocumentSummary} from "@/views/Sales/shared/DocumentSummary";
 import {SalesListPage} from "@/views/Sales/shared/SalesListPage";
 import {SalesStateBadge} from "@/views/Sales/shared/SalesStateBadge";
-import {BILLS_PATH, purchaseDocumentPath, SELF_BILLED_CREDIT_NOTES_PATH, SELF_BILLED_PATH, SUPPLIER_CREDIT_NOTES_PATH} from "../purchases-menu";
+import {
+    BILLS_PATH, purchaseDocumentPath, SELF_BILLED_CREDIT_NOTES_PATH, SELF_BILLED_PATH, SELF_BILLED_REFUND_NOTES_PATH, SUPPLIER_CREDIT_NOTES_PATH, SUPPLIER_REFUNDS_PATH,
+} from "../purchases-menu";
 import {Loading, refreshPurchaseLists, useDocumentAction, useSupplierFilter} from "../shared/page-helpers";
 import {ApplySupplierCredit} from "../shared/ApplySupplierCredit";
 import {SupplierCreditNoteForm} from "./SupplierCreditNoteForm";
 
-const PATHS: Record<BillKind, {list: string, bills: string}> = {
-    bill: {list: SUPPLIER_CREDIT_NOTES_PATH, bills: BILLS_PATH},
-    self_billed: {list: SELF_BILLED_CREDIT_NOTES_PATH, bills: SELF_BILLED_PATH},
+const PATHS: Record<BillKind, {list: string, bills: string, refunds: string}> = {
+    bill: {list: SUPPLIER_CREDIT_NOTES_PATH, bills: BILLS_PATH, refunds: SUPPLIER_REFUNDS_PATH},
+    self_billed: {list: SELF_BILLED_CREDIT_NOTES_PATH, bills: SELF_BILLED_PATH, refunds: SELF_BILLED_REFUND_NOTES_PATH},
 };
 
 function CreditNoteList({kind}: {kind: BillKind}) {
@@ -114,12 +116,19 @@ function ViewCreditNote({kind}: {kind: BillKind}) {
                     pathOf={purchaseDocumentPath}
                     einvoice={kind === "self_billed" ? {transType: "self_billed_credit_note", transId: note.id, live: note.status === "active"} : undefined}
                     actions={note.status === "active" ? (
-                        <ActionButton variant="outline-danger" size="sm" onClick={() => einvoice.guard(() => run(async () => {
-                            await api.void(note.id, null);
-                            await einvoice.refresh();
-                        }, einvoice.confirmText(t('voidCreditNoteText', {ref: note.reference_no})), t('creditNoteVoided')))}>
-                            <XCircle size={14} className="me-1" />{t('void')}
-                        </ActionButton>
+                        <>
+                            {canApply && (
+                                <Link to={`${PATHS[kind].refunds}/create?credit=${note.id}&from=credit_note`} className="btn btn-outline-primary btn-sm">
+                                    <RotateCcw size={14} className="me-1" />{t('recordSupplierRefund')}
+                                </Link>
+                            )}
+                            <ActionButton variant="outline-danger" size="sm" onClick={() => einvoice.guard(() => run(async () => {
+                                await api.void(note.id, null);
+                                await einvoice.refresh();
+                            }, einvoice.confirmText(t('voidCreditNoteText', {ref: note.reference_no})), t('creditNoteVoided')))}>
+                                <XCircle size={14} className="me-1" />{t('void')}
+                            </ActionButton>
+                        </>
                     ) : undefined}
                 />
             )}

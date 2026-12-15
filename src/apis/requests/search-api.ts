@@ -23,7 +23,7 @@ export type SearchRecord = {id: number, name: string, code: string | null, tin?:
 export type SearchResults = {
     query: string,
     documents: SearchDocument[],
-    records: Partial<Record<"customers" | "suppliers" | "items" | "accounts", SearchRecord[]>>,
+    records: Partial<Record<"customers" | "suppliers" | "items" | "accounts" | "assets", SearchRecord[]>>,
 };
 
 export const searchApi = {

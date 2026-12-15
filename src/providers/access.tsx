@@ -17,6 +17,8 @@ const PATH_MODULES: [string, PermissionModule][] = [
     ["/sales/invoices", "sales_invoices"],
     ["/sales/credit-notes", "customer_credit_notes"],
     ["/sales/payments", "customer_payments"],
+    ["/sales/debit-notes", "customer_debit_notes"],
+    ["/sales/refunds", "customer_refunds"],
     ["/sales/pos-receipts", "pos_receipts"],
     ["/sales/pos-credit-notes", "pos_credit_notes"],
     ["/sales/allocation", "customer_payments"],
@@ -29,6 +31,10 @@ const PATH_MODULES: [string, PermissionModule][] = [
     ["/purchases/credit-notes", "supplier_credit_notes"],
     ["/purchases/self-billed-credit-notes", "supplier_credit_notes"],
     ["/purchases/payments", "supplier_payments"],
+    ["/purchases/debit-notes", "supplier_debit_notes"],
+    ["/purchases/self-billed-debit-notes", "supplier_debit_notes"],
+    ["/purchases/refunds", "supplier_refunds"],
+    ["/purchases/self-billed-refund-notes", "supplier_refunds"],
     ["/purchases/allocation", "supplier_payments"],
     ["/purchases/suppliers", "suppliers"],
     ["/purchases/reports", "purchase_reports"],
@@ -46,16 +52,24 @@ const PATH_MODULES: [string, PermissionModule][] = [
     ["/dimensions/profit-loss", "budgets"],
     ["/dimensions/reports", "budgets"],
     ["/dimensions", "dimensions"],
-    // module settings screens (Setup section of each module)
-    ["/sales/setup", "settings"],
-    ["/inventory/setup", "settings"],
-    ["/banking/setup", "settings"],
-    ["/gl/setup", "settings"],
+    ["/assets", "fixed_assets"],
+    // setup screens, in each module (Setup) and under Settings: one permission per area
+    ["/sales/setup", "settings_sales"],
+    ["/settings/sales", "settings_sales"],
+    ["/inventory/setup", "settings_inventory"],
+    ["/settings/inventory", "settings_inventory"],
+    ["/banking/setup", "settings_banking"],
+    ["/settings/banking", "settings_banking"],
+    ["/gl/setup", "settings_gl"],
+    ["/settings/gl", "settings_gl"],
+    ["/settings/taxes", "settings_taxes"],
+    ["/settings/organization", "settings_organization"],
     // MyInvois settings are saved through /einvoice/settings, an e-invoice permission
     ["/einvoice/settings", "einvoice"],
     ["/settings/einvoice", "einvoice"],
-    ["/settings/user-management", "users"],
-    ["/settings", "settings"],
+    ["/access", "users"],
+    ["/access/audit-trail", "audit_log"],
+    // the Settings overview itself shows only the areas the role may open
 ];
 
 /** The permission module a screen belongs to, or null for screens open to everyone. */

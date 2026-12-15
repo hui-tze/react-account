@@ -1,5 +1,5 @@
 import {ReactNode} from "react";
-import {BookOpen, Box, CreditCard, FileText, Hash, ShoppingCart, Truck, User, Users} from "react-feather";
+import {Archive, BookOpen, Box, CreditCard, FileText, Hash, ShoppingCart, Truck, User, Users} from "react-feather";
 import classNames from "classnames";
 import type {SearchDocument, SearchMatchField, SearchRecord, SearchResults} from "@/apis/requests/search-api";
 import {useSmartTranslation} from "@/hooks/use-translation";
@@ -10,8 +10,8 @@ import {SUPPLIERS_PATH} from "@/views/Purchases/purchases-menu";
 import {ITEMS_PATH} from "@/views/Inventory/inventory-menu";
 import {accountLedgerPath} from "@/views/GeneralLedger/gl-menu";
 
-export type RecordKind = "customers" | "suppliers" | "items" | "accounts";
-export const RECORD_KINDS: RecordKind[] = ["customers", "suppliers", "items", "accounts"];
+export type RecordKind = "customers" | "suppliers" | "items" | "accounts" | "assets";
+export const RECORD_KINDS: RecordKind[] = ["customers", "suppliers", "items", "assets", "accounts"];
 
 /** Screen of a customer / supplier / item / account found by the search. */
 export function recordPath(kind: RecordKind, id: number): string {
@@ -22,6 +22,8 @@ export function recordPath(kind: RecordKind, id: number): string {
             return `${SUPPLIERS_PATH}/${id}`;
         case "items":
             return `${ITEMS_PATH}/${id}`;
+        case "assets":
+            return `/assets/register/${id}`;
         default:
             return accountLedgerPath(id);
     }
@@ -29,10 +31,12 @@ export function recordPath(kind: RecordKind, id: number): string {
 
 /** Document families, for icons and the results page filter. */
 export const DOCUMENT_GROUPS: {key: string, labelKey: string, types: string[]}[] = [
-    {key: "sales", labelKey: 'menu_Sales', types: ["sales_quotation", "sales_order", "delivery_note", "sales_invoice", "customer_credit_note", "customer_payment", "pos_receipt", "pos_credit_note"]},
-    {key: "purchases", labelKey: 'menu_Purchases', types: ["purchase_order", "purchase_order_delivery", "supplier_bill", "self_billed_invoice", "supplier_credit_note", "self_billed_credit_note", "supplier_payment"]},
+    {key: "sales", labelKey: 'menu_Sales', types: ["sales_quotation", "sales_order", "delivery_note", "sales_invoice", "customer_debit_note", "customer_credit_note", "customer_payment", "customer_refund_note", "pos_receipt", "pos_credit_note"]},
+    {key: "purchases", labelKey: 'menu_Purchases', types: ["purchase_order", "purchase_order_delivery", "supplier_bill", "self_billed_invoice", "supplier_credit_note", "self_billed_credit_note", "supplier_payment",
+        "supplier_debit_note", "self_billed_debit_note", "supplier_refund", "self_billed_refund_note"]},
     {key: "banking", labelKey: 'menu_Banking', types: ["bank_payment", "bank_deposit", "funds_transfer"]},
     {key: "gl", labelKey: 'menu_GeneralLedger', types: ["journal_entry"]},
+    {key: "assets", labelKey: 'menu_FixedAssets', types: ["asset_acquisition", "asset_depreciation", "asset_disposal", "asset_transfer"]},
 ];
 
 function documentIcon(type: string): ReactNode {
@@ -56,6 +60,7 @@ const RECORD_ICONS: Record<RecordKind, ReactNode> = {
     suppliers: <Users size={15} />,
     items: <Box size={15} />,
     accounts: <Hash size={15} />,
+    assets: <Archive size={15} />,
 };
 
 const MATCH_KEYS: Record<SearchMatchField, string> = {
@@ -138,4 +143,4 @@ export function flatten(results: SearchResults | undefined): SearchEntry[] {
     ];
 }
 
-export const RECORD_LABEL_KEYS: Record<RecordKind, string> = {customers: 'customers', suppliers: 'suppliers', items: 'items', accounts: 'accounts'};
+export const RECORD_LABEL_KEYS: Record<RecordKind, string> = {customers: 'customers', suppliers: 'suppliers', items: 'items', accounts: 'accounts', assets: 'fa_assets'};

@@ -81,7 +81,7 @@ export default function SettingsListPage<T extends Identifiable>({useFetcher, co
     return (
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
-                <div className="container-fluid">
+                <div className="container-fluid py-3">
                     {toolbar}
                     <AutoGenerateRemoteTable
                         key={`${currentLanguage}|${tableKey ?? ""}`}

@@ -2,6 +2,7 @@ import {Fragment, ReactNode, useRef, useState} from "react";
 import {Badge, Button, ButtonGroup, Card, Form, Table} from "react-bootstrap";
 import {ChevronDown, ChevronRight, Printer} from "react-feather";
 import {Link} from "@/components/Access/Guarded";
+import {PageHeader} from "@/layout/Module/PageHeader";
 import SimpleBar from "simplebar-react";
 import moment from "moment";
 import type {LedgerTreeAccount, LedgerTreeClass, LedgerTreeGroup} from "@/apis/models/ledger";
@@ -57,23 +58,33 @@ export function DateRangeBar({range, onChange}: {range: Range, onChange: (r: Ran
 }
 
 /** Report page: toolbar (filters + print) above a printable card. */
-export function ReportPage({title, subtitle, toolbar, children}: {title: string, subtitle?: ReactNode, toolbar?: ReactNode, children: ReactNode}) {
+/**
+ * A printable statement / register. On screen the breadcrumb names it (the title only prints);
+ * the subtitle — period, basis — stays above the figures. Print sits with the other page buttons
+ * in the header; `toolbar` holds the filters.
+ */
+export function ReportPage({title, subtitle, description, toolbar, actions, children}: {
+    title: string, subtitle?: ReactNode, description?: ReactNode, toolbar?: ReactNode, actions?: ReactNode, children: ReactNode,
+}) {
     const {t} = useSmartTranslation();
     const sheet = useRef<HTMLDivElement>(null);
     return (
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
                 <div className="container-fluid py-3">
-                    <div className="d-flex flex-wrap align-items-center gap-2 mb-3 d-print-none">
-                        {toolbar}
-                        <Button variant="outline-secondary" size="sm" className="ms-auto" onClick={() => printElement(sheet.current)}>
-                            <Printer size={14} className="me-1" />{t('print')}
-                        </Button>
-                    </div>
+                    <PageHeader description={description} actions={(
+                        <>
+                            {actions}
+                            <Button variant="outline-secondary" size="sm" onClick={() => printElement(sheet.current)}>
+                                <Printer size={14} className="me-1" />{t('print')}
+                            </Button>
+                        </>
+                    )} />
+                    {toolbar && <div className="d-flex flex-wrap align-items-center gap-2 mb-3 d-print-none">{toolbar}</div>}
                     <Card ref={sheet} className="card-border gl-report">
                         <Card.Body>
                             <div className="gl-report-head">
-                                <h4 className="mb-0">{title}</h4>
+                                <h4 className="mb-0 d-none d-print-block">{title}</h4>
                                 {subtitle && <div className="text-muted small">{subtitle}</div>}
                             </div>
                             {children}

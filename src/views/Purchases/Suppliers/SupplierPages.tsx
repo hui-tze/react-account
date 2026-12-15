@@ -35,7 +35,7 @@ export function Suppliers() {
             deleteText={(row) => t('recordDeactivateNamed', {name: row.name})}
             tableKey={`${terms?.length ?? 0}`}
             toolbar={(
-                <div className="d-flex justify-content-between align-items-center py-3">
+                <div className="filter-bar">
                     <SearchBox value={search} onChange={setSearch} placeholder={t('searchSuppliers')} />
                 </div>
             )}

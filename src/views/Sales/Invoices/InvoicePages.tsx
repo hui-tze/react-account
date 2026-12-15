@@ -2,7 +2,7 @@ import {useRef} from "react";
 import {formatDate} from "@/utils/display-format";
 import {DocRef} from "@/views/Documents/DocumentPreview";
 import {Button} from "react-bootstrap";
-import {CreditCard, CornerUpLeft, XCircle} from "react-feather";
+import {CreditCard, CornerUpLeft, CornerUpRight, XCircle} from "react-feather";
 import {useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {ActionButton, Link} from "@/components/Access/Guarded";
 import {CustomerTransDocument} from "@/apis/models/sales-document";
@@ -13,7 +13,7 @@ import {useConfirmAction} from "@/hooks/use-confirmation-action";
 import {useNotification} from "@/hooks/notification";
 import {formatDecimal} from "@/views/Inventory/shared/options";
 import {useSmartTranslation} from "@/hooks/use-translation";
-import {CREDIT_NOTES_PATH, INVOICES_PATH, PAYMENTS_PATH} from "../sales-menu";
+import {CREDIT_NOTES_PATH, DEBIT_NOTES_PATH, INVOICES_PATH, PAYMENTS_PATH} from "../sales-menu";
 import {DocumentBanner} from "../shared/DocumentBanner";
 import {useEinvoiceVoidCheck} from "@/views/Einvoice/shared/einvoice-ui";
 import {SalesListPage} from "../shared/SalesListPage";
@@ -121,6 +121,9 @@ export function EditInvoice() {
                             <CornerUpLeft size={14} className="me-1" />{t('creditNote')}
                         </Link>
                     )}
+                    <Link to={`${DEBIT_NOTES_PATH}/create?from_invoice=${invoice.id}`} className="btn btn-outline-primary btn-sm">
+                        <CornerUpRight size={14} className="me-1" />{t('debitNote')}
+                    </Link>
                     {!locked && (
                         <ActionButton variant="outline-danger" size="sm" onClick={() => einvoice.guard(() => confirmAndExecute(async () => {
                             try {

@@ -1,5 +1,6 @@
 import {useCallback, useState} from "react";
-import {Alert, Badge, Col, Form, Row} from "react-bootstrap";
+import {PageHeader} from "@/layout/Module/PageHeader";
+import {Badge, Col, Form, Row} from "react-bootstrap";
 import {AlertTriangle} from "react-feather";
 import type {PendingConsolidationDocument} from "@/apis/models/pos";
 import type {EinvoiceProcessStatus} from "@/apis/models/einvoice";
@@ -41,11 +42,9 @@ export function PendingConsolidationPage() {
             editPath={(row) => `${row.trans_type === "pos_receipt" ? POS_RECEIPTS_PATH : POS_CREDIT_NOTES_PATH}/${row.id}`}
             toolbar={(
                 <>
-                    <Alert variant="light" className="border small mt-3 mb-0 d-flex flex-wrap align-items-center gap-2">
-                        <span>{t('posPendingIntro')}</span>
-                        <Link to={EINVOICE_CONSOLIDATION_PATH} className="ms-auto">{t('posOpenConsolidation')}</Link>
-                    </Alert>
-                    <Row className="g-2 py-3 align-items-center">
+                    <PageHeader description={t('posPendingIntro')}
+                        actions={<Link to={EINVOICE_CONSOLIDATION_PATH} className="btn btn-sm btn-outline-secondary">{t('posOpenConsolidation')}</Link>} />
+                    <Row className="filter-bar">
                         <Col md={3}>
                             <SearchBox value={filters.q} onChange={set("q")} placeholder={t('posSearchPlaceholder')} />
                         </Col>

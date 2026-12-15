@@ -10,6 +10,7 @@ export const REPORT_SECTION_PATHS = {
     banking: "/banking/reports",
     gl: "/gl/reports",
     dimensions: "/dimensions/reports",
+    assets: "/assets/reports",
     einvoice: "/einvoice/reports",
 } as const;
 

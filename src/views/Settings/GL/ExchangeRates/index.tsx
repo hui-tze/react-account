@@ -1,11 +1,14 @@
-import {Badge, Button} from "react-bootstrap";
-import {Trash2} from "react-feather";
+import {useState} from "react";
+import {Badge, Button, Form, Spinner} from "react-bootstrap";
+import {RefreshCw, Trash2} from "react-feather";
 import {useAreaNavigate as useNavigate} from "@/utils/setup-area";
 import SimpleBar from "simplebar-react";
 import {AutoGenerateRemoteTable} from "@/components/@hk-data-table/tables";
 import {TableFilters} from "@/apis/table";
 import {ExchangeRate} from "@/apis/models/exchange-rate";
-import {deleteExchangeRate, useGetAllExchangeRate} from "@/apis/requests/exchange-rate-api";
+import {deleteExchangeRate, fetchAllRates, useGetAllExchangeRate} from "@/apis/requests/exchange-rate-api";
+import {useAccess} from "@/providers/access";
+import {formatDateTime} from "@/views/Einvoice/shared/einvoice-ui";
 import {useConfirmAction} from "@/hooks/use-confirmation-action";
 import {useNotification} from "@/hooks/notification";
 import {useSmartTranslation} from "@/hooks/use-translation";
@@ -17,13 +20,48 @@ export default function ExchangeRates() {
     const {t, currentLanguage} = useSmartTranslation();
     const {confirmAndExecute} = useConfirmAction();
     const notify = useNotification();
+    const {canModule} = useAccess();
+    const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+    const [fetching, setFetching] = useState(false);
+    // remounts the table after a fetch so new rows show
+    const [version, setVersion] = useState(0);
+
+    const fetchRates = async () => {
+        setFetching(true);
+        try {
+            const results = await fetchAllRates(date || null);
+            const done = results.filter(r => !r.error);
+            const failed = results.filter(r => r.error);
+            if (!results.length) {
+                notify.error(t('fxNoForeignCurrencies'));
+            }
+            if (done.length) {
+                notify.success(t('fxRatesFetched', {list: done.map(r => `${r.code} ${r.rate} (${r.rate_date})`).join(", "), source: done[0].source_label ?? ""}));
+            }
+            failed.forEach(r => notify.error(`${r.code}: ${r.error}`));
+            setVersion(v => v + 1);
+        } catch (e) {
+            notify.error(e);
+        } finally {
+            setFetching(false);
+        }
+    };
 
     return (
         <div className="app-body">
             <SimpleBar className="nicescroll-bar">
                 <div className="container-fluid">
+                    {canModule("settings_gl", "create") && (
+                        <div className="d-flex flex-wrap align-items-center gap-2 py-3">
+                            <Form.Control type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{maxWidth: 180}} aria-label={t('rateDate')} />
+                            <Button variant="outline-primary" onClick={() => void fetchRates()} disabled={fetching}>
+                                {fetching ? <Spinner size="sm" className="me-2" /> : <RefreshCw size={15} className="me-2" />}{t('fxFetchAllRates')}
+                            </Button>
+                            <span className="small text-muted">{t('fxFetchAllRatesHint')}</span>
+                        </div>
+                    )}
                     <AutoGenerateRemoteTable
-                        key={currentLanguage}
+                        key={`${currentLanguage}-${version}`}
                         useFetcher={useGetAllExchangeRate}
                         params={NO_FILTERS}
                         sort={["rate_date|desc"]}
@@ -48,6 +86,16 @@ export default function ExchangeRates() {
                                 accessor: "rate",
                                 title: t('rate'),
                                 render: (exchangeRate) => <span className="font-monospace">{exchangeRate.rate}</span>,
+                            },
+                            {
+                                accessor: "source",
+                                title: t('fxRateSource'),
+                                render: (exchangeRate) => (
+                                    <>
+                                        {exchangeRate.source === "bnm" ? t('fxProviderBnm') : exchangeRate.source === "frankfurter" ? t('fxProviderEcb') : t('fxSourceManual')}
+                                        {exchangeRate.fetched_at && <div className="small text-muted">{t('fxFetchedAt', {when: formatDateTime(exchangeRate.fetched_at)})}</div>}
+                                    </>
+                                ),
                             },
                             {
                                 accessor: "status",
